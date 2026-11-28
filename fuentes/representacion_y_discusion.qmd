@@ -255,15 +255,15 @@ hallazgos (`discusion.txt`).
 
 | Modelo | Ruido | Tiempo (min) | $n_{\text{eff}}$ mín. | CVMC (%) | MSE | SNR (dB) | PSNR (dB) | Precisión (%) |
 |:--|:--|--:|--:|--:|--:|--:|--:|--:|
-| Ising | $\rho_0=0.05$ | 29.5 | 66 | 0.24 | 0.00616 | 20.36 | 22.10 | 99.43 |
-| Ising | $\rho_0=0.10$ | 98.5 | 32 | 0.25 | 0.01110 | 17.81 | 19.55 | 98.77 |
-| Ising | $\rho_0=0.20$ | 26.0 | 37 | 0.24 | 0.01875 | 15.53 | 17.27 | 97.79 |
-| GMRF grises | $\sigma_0=0.05$ | 8.2 | 116 | 0.16 | 0.00220 | 21.85 | 26.57 | — |
-| GMRF grises | $\sigma_0=0.10$ | 8.3 | 245 | 0.24 | 0.00446 | 18.78 | 23.51 | — |
-| GMRF grises | $\sigma_0=0.20$ | 7.2 | 77 | 0.34 | 0.00623 | 17.33 | 22.06 | — |
-| GMRF RGB | $\sigma_0=0.05$ | 26.1 | 26 | 0.82 | 0.00158 | 22.78 | 28.01 | — |
-| GMRF RGB | $\sigma_0=0.10$ | 42.8 | 13 | 1.28 | 0.00427 | 18.48 | 23.70 | — |
-| GMRF RGB | $\sigma_0=0.20$ | 25.4 | 14 | 1.03 | 0.01214 | 13.93 | 19.16 | — |
+| Ising | $\rho_0=0.05$ | 38.3 | 230 | 0.14 | 0.00612 | 20.39 | 22.13 | 99.43 |
+| Ising | $\rho_0=0.10$ | 31.7 | 194 | 0.11 | 0.01104 | 17.83 | 19.57 | 98.75 |
+| Ising | $\rho_0=0.20$ | 352.7 | 176 | 0.09 | 0.01833 | 15.63 | 17.37 | 97.87 |
+| GMRF grises | $\sigma_0=0.05$ | 4.0 | 116 | 0.16 | 0.00220 | 21.85 | 26.57 | — |
+| GMRF grises | $\sigma_0=0.10$ | 4.7 | 245 | 0.24 | 0.00446 | 18.78 | 23.51 | — |
+| GMRF grises | $\sigma_0=0.20$ | 6.5 | 77 | 0.34 | 0.00623 | 17.33 | 22.06 | — |
+| GMRF RGB | $\sigma_0=0.05$ | 24.0 | 26 | 0.82 | 0.00158 | 22.78 | 28.01 | — |
+| GMRF RGB | $\sigma_0=0.10$ | 24.7 | 13 | 1.28 | 0.00427 | 18.48 | 23.70 | — |
+| GMRF RGB | $\sigma_0=0.20$ | 209.8 | 14 | 1.03 | 0.01214 | 13.93 | 19.16 | — |
 
 : Tabla global (`tabla_global.tex`). $n_{\text{eff}}$ mínimo sobre parámetros escalares y píxeles; CVMC medio sobre los parámetros escalares. {#tbl-global}
 
@@ -277,21 +277,22 @@ hallazgos (`discusion.txt`).
 
 | Modelo | Ruido bajo | Ruido medio | Ruido alto |
 |:--|--:|--:|--:|
-| Ising (reducción de errores de clasificación) | 89 % | 88 % | 89 % |
+| Ising (reducción de errores de clasificación) | 89 % | 88 % | 90 % |
 | GMRF grises (reducción del MSE) | 9 % | 55 % | 84 % |
 | GMRF RGB (reducción del MSE) | 36 % | 57 % | 69 % |
 
 - **Los tiempos dependen de la carga de la máquina.** El Ising hace el mismo
-  trabajo en los tres escenarios, así que la diferencia de $\rho_0=0.10$ (98.5 min
-  frente a 26–30) no se debe al algoritmo. Lo relevante es el orden de magnitud.
+  trabajo en los tres escenarios, así que la diferencia de $\rho_0=0.20$ (352.7 min
+  frente a 31.7–38.3) se debió a un episodio de contención de la máquina (swap),
+  no al algoritmo. Lo relevante es el orden de magnitud.
 :::
 
 # Parte B — Discusión
 
 ## Calidad de la restauración
 
-- **Binaria (Ising).** Es el caso más exitoso: recupera el 97.8–99.4 % de los
-  píxeles y reduce los errores en torno al 88 % en los tres niveles. Las regiones
+- **Binaria (Ising).** Es el caso más exitoso: recupera el 97.9–99.4 % de los
+  píxeles y reduce los errores en torno al 88–90 % en los tres niveles. Las regiones
   homogéneas quedan casi perfectas (> 99.3 %); los errores se concentran en el
   contorno (82–96 % de acierto en bordes) y en detalles delgados como las patas.
 - **Grises (GMRF).** La mejora crece mucho con el ruido: 9 %, 55 % y 84 %. Con
@@ -331,8 +332,8 @@ $\sigma^2\lambda$, que **sube** de 0.013 a 0.905: con más ruido, más suavizado
   **contorno de la silueta** y en los detalles finos. La incertidumbre depende del
   contenido de la imagen: un píxel es dudoso cuando sus vecinos no coinciden.
   La clasificación MAP ($\hat\pi_i\ge 0.5$) no usa esa distancia: los píxeles
-  ambiguos ($\hat\pi_i\in[0.4,0.6]$) son solo el 0.7–1.4 % del total, pero
-  **concentran el 22–28 % de los errores** del MAP (precisión 54–82 % en
+  ambiguos ($\hat\pi_i\in[0.4,0.6]$) son solo el 0.6–1.4 % del total, pero
+  **concentran el 22–32 % de los errores** del MAP (precisión 46–78 % en
   ambiguos frente a más del 98 % en el resto). El mapa de $\hat\pi_i$ incorpora
   la incertidumbre de la asignación que el MAP deja fuera.
 - **GMRF:** la DE posterior es casi uniforme y aumenta en el **marco de la imagen**
@@ -359,7 +360,7 @@ sobre los mismos datos: cada modelo se aplica a una imagen distinta (binaria,
 grises, RGB) y no comparten verosimilitud. Las diferencias numéricas se
 reportan con su magnitud (MSE, SNR, PSNR) y no se califican de despreciables
 ni de decisivas sin un análisis formal; la "mejora" del Ising, por ejemplo, se
-sostiene en la eliminación del 88–89 % de los errores, no en una etiqueta.
+sostiene en la eliminación del 88–90 % de los errores, no en una etiqueta.
 
 ## Ventajas y limitaciones de los algoritmos MCMC
 
@@ -372,25 +373,29 @@ tablero de ajedrez permite vectorizar.
 **Convergencia.** El punto débil de los tres modelos son los parámetros
 "globales" que dependen de toda la imagen:
 
-| Modelo | Parámetro más lento | $n_{\text{eff}}$ (de 3,000 o 22,000) | Causa |
+| Modelo | Parámetro más lento | $n_{\text{eff}}$ (de 15,000 o 22,000) | Causa |
 |:--|:--|--:|:--|
-| Ising | $\beta$ | 54–95 de 3,000 | pasos pequeños; cada paso exige simular una imagen auxiliar |
+| Ising | $\beta$ | 319–416 de 15,000 (4 cadenas combinadas) | pasos pequeños; cada paso exige simular una imagen auxiliar |
 | Grises | $\lambda$, $\sigma^2$ | 77–1,447 de 22,000 | dependen de la imagen completa, que cambia lento |
 | RGB | $\lambda$ | 13–26 de 22,000 | cresta $(\lambda,\mathbf{\Omega})$: solo el producto está bien identificado |
 
 Todas las cadenas cumplen el criterio CVMC < 5 %, pero eso confirma la
 precisión de la media de *cada cadena*, no la convergencia. La batería de
-tests sobre las trazas (split-$\widehat R$ por rangos, Heidelberger–Welch,
+tests sobre las trazas ($\widehat R$ multicaseno por rangos, Heidelberger–Welch,
 Raftery–Lewis y Geweke; `convergencia.R`) ordena las alertas por modelo: el
 GMRF de grises queda **confirmado** ($\widehat R$ 1.00–1.03; solo las colas de
 $\sigma^2$ con $\sigma_0=0.05$ y de $\lambda$ con $\sigma_0=0.20$ piden más
-iteraciones para cuantiles finos); en el Ising, $\beta$ queda en
-$\widehat R$ 1.02–1.05 con Raftery–Lewis por encima de las iteraciones
-disponibles; y en el RGB, $\boldsymbol\mu$ y $\mathbf{\Sigma}$ quedan
-confirmados ($\widehat R\le1.06$) pero $\lambda$ (1.05–1.18) y
-$\mathbf{\Omega}$ no se estabilizan entre segmentos. El respaldo definitivo
-—$\widehat R$ multicaso con cadenas independientes— queda declarado como
-pendiente en los tres modelos.
+iteraciones para cuantiles finos); en el Ising con cuatro cadenas
+independientes, $\beta$ queda en $\widehat R$ por rangos 1.003–1.015 (dos de
+seis combinaciones por encima del 1.01), Raftery–Lewis cumple en las seis con
+15,000 muestras y los fallos de Geweke/HW se concentran en la peor cadena de
+$\rho_0=0.10$ — la mezcla fina de $\beta$ mejora mucho frente a la corrida
+previa de cadena única, pero aún no es perfecta; y en el RGB,
+$\boldsymbol\mu$ y $\mathbf{\Sigma}$ quedan confirmados ($\widehat R\le1.06$)
+pero $\lambda$ (1.05–1.18) y $\mathbf{\Omega}$ no se estabilizan entre
+segmentos. El respaldo completo —$\widehat R$ multicaseno con cadenas
+independientes— **ya existe para el Ising**; para los dos GMRF sigue declarado
+como pendiente.
 
 **Sensibilidad de las previas.** Comprobada en el 3.3 con la misma semilla de
 ruido y **cinco variantes de previa** (base, débil, informativa, Jeffreys
@@ -402,6 +407,12 @@ las diferencias de DIC son de a lo más 6 puntos (la previa informativa queda
 algo peor, porque los datos prefieren $\tau$ pequeño) y las de WAIC, leves al
 pesarlas por observación. Ninguna conclusión cambia con la previa; el valor
 numérico de $\tau$ sí es interpretable solo con cautela.
+
+El Ising se comprobó aparte con el mismo diseño (`sensibilidad_ising.R`, cinco
+variantes de $\beta$ con la misma semilla de ruido): la media posterior de
+$\beta$ se mueve menos de 0.001 entre previas (0.5507–0.5516) y el MSE de
+restauración menos de un 1 % (0.00958–0.00964). Aquí tampoco ninguna
+conclusión cambia con la previa.
 
 **Verificación bayesiana del ajuste.** Además de los tests de convergencia,
 se añadieron los chequeos estándar del curso (`verificaciones.R`):

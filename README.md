@@ -31,7 +31,8 @@ dir_raiz <- "C:/Users/usuario/Desktop/cde bayescompleto" # Windows
 ```
 
 Cada script deja sus salidas en su propia subcarpeta de `fuentes/Code/resultados/`:
-`3.2/`, `3.3/`, `3.4/`, `convergencia/`, `verificacion/`, `sensibilidad/` y `4/`.
+`3.2/` (con `3.2_k50/` y `3.2_rapido/` para corridas especiales), `3.3/`, `3.4/`,
+`convergencia/`, `verificacion/`, `sensibilidad/` y `4/`.
 
 ## Cómo ejecutar
 
@@ -39,13 +40,24 @@ Desde la carpeta `fuentes/Code/`:
 
 ```bash
 Rscript 3.1.R   # exploración, grafo y verificaciones (~10 s)
-Rscript 3.2.R   # modelo de Ising, 3 niveles de ruido (~30 min)
+Rscript 3.2.R   # modelo de Ising, 3 niveles, 4 cadenas × 5,000 (~2 h)
+Rscript 3.2_k50.R   # Ising con K=50 (sesgo del intercambio, ~30 min)
+Rscript sensibilidad_ising.R # 5 variantes de previa del Ising (~60 min)
 Rscript 3.3.R   # GMRF en escala de grises (~25 min con CDE_LOGDET=espectral)
 Rscript 3.4.R   # GMRF RGB (~60 min con CDE_LOGDET=espectral)
-Rscript convergencia.R   # tests de convergencia de las trazas guardadas (~2 min)
+Rscript convergencia.R   # tests de convergencia (R-hat multicaseno, ~5 min)
 Rscript verificaciones.R # log-verosimilitud/DIC, predictivas y contrastes (~30 min)
 Rscript sensibilidad.R   # 5 variantes de previa con DIC/WAIC (~40 min con espectral)
 Rscript 4.R     # tabla comparativa global + LaTeX + discusión
+```
+
+Tras `3.2.R`, el pipeline encadenado `correr_pipeline_ising.sh` (+ 
+`correr_verificaciones_post.sh`) ejecuta automáticamente K=50, sensibilidad de
+previas, convergencia y verificaciones:
+
+```bash
+setsid nohup bash correr_pipeline_ising.sh > resultados/pipeline_ising.log 2>&1 < /dev/null &
+setsid nohup bash correr_verificaciones_post.sh > resultados/verificaciones_post.log 2>&1 < /dev/null &
 ```
 
 En R/RStudio también sirve `source("fuentes/Code/3.2.R")` o el botón *Source*. Paquetes
@@ -55,5 +67,10 @@ Variables de entorno opcionales:
 
 | Variable | Efecto |
 |:--|:--|
-| `CDE_RAPIDO=TRUE` | Cadenas cortas de prueba (valida el código en ~2 min) |
+| `CDE_RAPIDO=TRUE` | Cadenas cortas de prueba (valida el código en ~2 min; salida en `3.2_rapido/`) |
+| `CDE_K=50` | Barridos de Gibbs para X* en `3.2.R` (por defecto 25) |
+| `CDE_CADENAS=4` | Cadenas independientes por escenario en `3.2.R` (por defecto 4) |
+| `CDE_NIVELES=0.10,0.05` | Niveles de ruido a correr en `3.2.R` |
+| `CDE_SUFIXO=_k50` | Sufijo de la carpeta de salida de `3.2.R` |
+| `CDE_SOLO_FUNCIONES=TRUE` | Carga config y funciones de `3.2.R` sin ejecutar (lo usan `3.2_k50.R` y `sensibilidad_ising.R`) |
 | `CDE_LOGDET=espectral` | Log-determinante exacto y más rápido (`3.3.R`, `3.4.R`) |

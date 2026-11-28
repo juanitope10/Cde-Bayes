@@ -10,6 +10,10 @@
 #   - ACF en retardos 1, 5, 10, 20, 50 y CVMC
 #   - Incertidumbre de la asignacion: pixeles ambiguos del MAP (3.2) y
 #     pixeles con DE posterior mayor que el ruido (3.3, 3.4)
+# MULTICASENO (3.2): si el rds trae cad_beta/cad_rho (corrida con 4 cadenas
+#   dispersas), el R-hat usa 2 segmentos por cadena (2m), el ESS es el de
+#   coda::effectiveSize sobre mcmc.list y Geweke/HW/Raftery se reportan de la
+#   PEOR cadena, con Raftery juzgado contra el total de muestras combinadas.
 # Salidas en Code/resultados/convergencia/: CSV por modelo, resumen global,
 # ambiguedad.csv y PNG de trazas por segmentos + ACF de parametros representativos.
 # Uso: Rscript convergencia.R
@@ -137,16 +141,108 @@ diag_param <- function(x, etiqueta) {
 }
 
 # Trazas divididas en segmentos (color) + ACF, por parametro representativo
-dibujar_split_acf <- function(x, etiqueta, color_seg) {
-  n_seg <- length(color_seg)
-  mat <- partir_cadena(x, n_seg)
+# mat: columnas = segmentos (1 cadena partida en 4, o 2 segmentos por cadena
+# en el caso multicaseno); pooled: muestras concatenadas para el ACF
+dibujar_split_acf <- function(mat, etiqueta, color_seg, pooled) {
   plot(NULL, xlim = c(1, nrow(mat)), ylim = range(mat),
        xlab = "Iteracion (tras calentamiento, por segmento)", ylab = etiqueta,
        main = paste("Traza por segmentos:", etiqueta))
-  for (j in seq_len(n_seg)) lines(mat[, j], col = color_seg[j], lwd = 0.8)
-  legend("topright", legend = paste("seg", seq_len(n_seg)), col = color_seg,
+  for (j in seq_len(ncol(mat))) lines(mat[, j], col = color_seg[j], lwd = 0.8)
+  legend("topright", legend = paste("seg", seq_len(ncol(mat))), col = color_seg,
          lwd = 2, bty = "n", cex = 0.8)
-  acf(x, lag.max = 60, main = paste("ACF:", etiqueta))
+  acf(pooled, lag.max = 60, main = paste("ACF:", etiqueta))
+}
+
+# Convierte lo que devuelve extraer() en una lista de cadenas post-burn:
+# vector (cadena unica, ya adelgazada con su 'post') -> lista de 1;
+# lista de cadenas completas con burn-in (3.2 multicaseno) -> se recorta cada una.
+preparar_cadenas <- function(v, post, burn = NULL) {
+  if (is.list(v)) {
+    b <- if (is.null(burn) || is.na(burn)) 0 else burn
+    lapply(v, function(x) if (b > 0 && length(x) > b) x[(b + 1):length(x)] else x)
+  } else {
+    list(v[post])
+  }
+}
+
+# Diagnostico sobre VARIAS cadenas independientes (post-burn) de un parametro:
+#   - ESS combinado con mcmc.list (densidad espectral sobre todas las cadenas)
+#   - ESS bulk (rangos normalizados en el conjunto combinado) y ESS tail
+#     (indicadores de los cuantiles 0.05/0.95)
+#   - R-hat split clasico y rank-normalizado sobre 2 segmentos POR CADENA (2m)
+#   - R-hat con IC superior (gelman.diag de coda sobre mcmc.list)
+#   - Geweke, Heidelberger-Welch y Raftery-Lewis de PEOR cadena
+#   - Raftery se juzga contra el total de muestras COMBINADAS
+diag_param_mc <- function(cadenas, etiqueta) {
+  lens <- vapply(cadenas, length, numeric(1))
+  pooled <- unlist(cadenas, use.names = FALSE)
+  n_tot <- length(pooled)
+  ml <- mcmc.list(lapply(cadenas, mcmc))
+  neff <- suppressWarnings(as.numeric(effectiveSize(ml)))
+  if (!is.finite(neff) || neff <= 0) neff <- n_tot
+  media <- mean(pooled); dsd <- sd(pooled)
+  emc  <- dsd / sqrt(neff)
+  cvmc <- 100 * emc / max(abs(media), 1e-12)
+
+  # --- R-hat: 2 segmentos por cadena (2m columnas) ---
+  mat <- do.call(cbind, lapply(cadenas, partir_cadena, n_seg = 2))
+  r_split <- rhat_cadena(mat)
+  z <- rank_norm(as.vector(mat)); dim(z) <- dim(mat)
+  med <- median(pooled)
+  zf <- rank_norm(abs(as.vector(mat) - med)); dim(zf) <- dim(mat)
+  r_rank <- max(rhat_cadena(z), rhat_cadena(zf), na.rm = TRUE)
+  r_sup <- tryCatch({
+    g <- gelman.diag(ml, autoburnin = FALSE, multivariate = FALSE)$psrf
+    unname(g[1, "Upper C.I."])
+  }, error = function(e) NA_real_)
+
+  # --- ESS bulk: rangos normalizados del conjunto combinado, repartidos por cadena ---
+  zp <- rank_norm(pooled); pos <- 0L
+  chs_rank <- lapply(lens, function(k) { idx <- pos + seq_len(k); pos <<- pos + k; mcmc(zp[idx]) })
+  ess_b <- suppressWarnings(as.numeric(effectiveSize(mcmc.list(chs_rank))))
+  if (!is.finite(ess_b) || ess_b <= 0) ess_b <- n_tot
+  # --- ESS tail: indicadores de los cuantiles 0.05 y 0.95, peor de los dos ---
+  ess_t <- min(vapply(c(0.05, 0.95), function(q) {
+    ind <- pooled <= quantile(pooled, probs = q)
+    pos <- 0L
+    chs <- lapply(lens, function(k) { idx <- pos + seq_len(k); pos <<- pos + k; mcmc(as.numeric(ind[idx])) })
+    e <- suppressWarnings(as.numeric(effectiveSize(mcmc.list(chs))))
+    if (!is.finite(e) || e <= 0) n_tot else e
+  }, numeric(1)))
+
+  # --- Peor cadena en Geweke / Heidelberger-Welch / Raftery ---
+  gw <- vapply(cadenas, function(x)
+    tryCatch(as.numeric(geweke.diag(mcmc(x))$z)[1], error = function(e) NA_real_), numeric(1))
+  gw <- gw[is.finite(gw)]
+  gw_w <- if (length(gw)) gw[which.max(abs(gw))] else NA_real_
+
+  hwv <- lapply(cadenas, function(x) tryCatch({
+    h <- heidel.diag(mcmc(x))
+    c(p = unname(h[1, "pvalue"]), ok = unname(h[1, "htest"]))
+  }, error = function(e) c(p = NA_real_, ok = NA_real_)))
+  hw_p <- min(vapply(hwv, `[[`, numeric(1), "p"), na.rm = TRUE)
+  if (!is.finite(hw_p)) hw_p <- NA_real_
+  hw_ok <- all(vapply(hwv, function(z2) isTRUE(z2["ok"] == 1), logical(1)))
+
+  rfv <- vapply(cadenas, function(x) tryCatch({
+    r <- raftery.diag(mcmc(x), q = 0.025, r = 0.0125, s = 0.95)
+    unname(r$resmatrix[1, "N"])
+  }, error = function(e) NA_real_), numeric(1))
+  N_req <- max(rfv, na.rm = TRUE)
+  if (!is.finite(N_req)) N_req <- NA_real_
+
+  ac <- acf(pooled, lag.max = 50, plot = FALSE)$acf[-1]
+  data.frame(
+    parametro = etiqueta, n_muestras = n_tot, media = media, DE = dsd,
+    n_eff = neff, CVMC_pct = cvmc,
+    ESS_bulk = ess_b, ESS_tail = ess_t,
+    Rhat_split = r_split, Rhat_rank = r_rank, Rhat_sup = r_sup,
+    Geweke_z = gw_w, Geweke_ok = abs(gw_w) < 1.96,
+    HW_p_estacionariedad = hw_p, HW_media_ok = hw_ok,
+    Raftery_N_req = N_req, Raftery_ok = is.finite(N_req) && N_req <= n_tot,
+    ACF1 = ac[1], ACF5 = ac[5], ACF10 = ac[10], ACF20 = ac[20], ACF50 = ac[50],
+    stringsAsFactors = FALSE
+  )
 }
 
 correr_modelo <- function(nombre, ruta_rds, extraer, representativos) {
@@ -161,8 +257,10 @@ correr_modelo <- function(nombre, ruta_rds, extraer, representativos) {
     cadena <- extraer(esc)
     post <- if (!is.null(esc$res$post)) esc$res$post else esc$post
     if (is.null(post)) post <- seq_along(cadena[[1]])
-    filas <- lapply(names(cadena), function(p) {
-      diag_param(cadena[[p]][post], p)
+    ch_list <- lapply(cadena, preparar_cadenas, post = post, burn = esc$burn)
+    filas <- lapply(names(ch_list), function(p) {
+      chs <- ch_list[[p]]
+      if (length(chs) == 1) diag_param(chs[[1]], p) else diag_param_mc(chs, p)
     })
     tab <- do.call(rbind, filas)
     nivel <- if (!is.null(esc$sigma0)) esc$sigma0 else esc$rho0
@@ -183,12 +281,23 @@ correr_modelo <- function(nombre, ruta_rds, extraer, representativos) {
     cadena <- extraer(esc)
     post <- if (!is.null(esc$res$post)) esc$res$post else esc$post
     if (is.null(post)) post <- seq_along(cadena[[1]])
-    params <- intersect(representativos, names(cadena))
+    ch_list <- lapply(cadena, preparar_cadenas, post = post, burn = esc$burn)
+    params <- intersect(representativos, names(ch_list))
     nivel <- if (!is.null(esc$sigma0)) esc$sigma0 else esc$rho0
     archivo <- file.path(dir_conv, sprintf("convergencia_%s_%.2f.png", nombre, nivel))
     png(archivo, width = 1300, height = 260 * length(params) + 80, res = 120)
     op <- par(mfrow = c(length(params), 2), mar = c(4, 4, 3, 1))
-    for (p in params) dibujar_split_acf(cadena[[p]][post], p, col_seg)
+    for (p in params) {
+      chs <- ch_list[[p]]
+      pooled <- unlist(chs, use.names = FALSE)
+      if (length(chs) == 1) {
+        mat <- partir_cadena(pooled, 4); color_seg <- col_seg
+      } else {
+        mat <- do.call(cbind, lapply(chs, partir_cadena, n_seg = 2))
+        color_seg <- rep(col_seg[seq_along(chs)], each = 2)
+      }
+      dibujar_split_acf(mat, p, color_seg, pooled)
+    }
     par(op); dev.off()
   }
   tab
@@ -198,8 +307,13 @@ correr_modelo <- function(nombre, ruta_rds, extraer, representativos) {
 # 2. MODELOS
 # ------------------------------------------------------------------------------
 cat("\n----- 3.2 Ising -----\n")
+# Con la corrida multicaseno (cad_beta/cad_rho) se diagnostica cada cadena;
+# con la corrida antigua de cadena unica se usa el vector combinado.
 t32 <- correr_modelo("3.2", file.path(dir_out, "3.2", "3.2_resultados.rds"),
-  function(esc) list(beta = esc$beta, rho = esc$rho),
+  function(esc) {
+    if (!is.null(esc$cad_beta)) list(beta = esc$cad_beta, rho = esc$cad_rho)
+    else list(beta = esc$beta, rho = esc$rho)
+  },
   c("beta", "rho"))
 
 cat("\n----- 3.3 GMRF grises -----\n")

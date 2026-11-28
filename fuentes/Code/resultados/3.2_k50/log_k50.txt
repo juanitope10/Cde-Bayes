@@ -1,0 +1,104 @@
+Rutas configuradas (Linux)
+  dir_raiz: /home/sosacamargo/Desktop/Cde bayes/fuentes
+  dir_img:  /home/sosacamargo/Desktop/Cde bayes/fuentes/imagenes
+  dir_out:  /home/sosacamargo/Desktop/Cde bayes/fuentes/Code/resultados
+Imágenes en: /home/sosacamargo/Desktop/Cde bayes/fuentes/imagenes 
+Resultados en: /home/sosacamargo/Desktop/Cde bayes/fuentes/Code/resultados/3.2_k50 
+Imagen original: 5408 negros (+1), 10976 blancos (-1) | S(x0) = 30612 (0.9416 por arista)
+Beta crítico del Ising 2D en retícula cuadrada: 0.4407
+
+================ rho_0 = 0.10 ================
+Píxeles invertidos: 1674 (10.22%)
+10% completado...
+   iter 500 | beta = 0.5250 | rho = 0.0857 | S/aristas = 0.8556 | acept(beta) = 26.0% | delta = 0.0151 | 157s
+10% completado...
+   iter 500 | beta = 0.5240 | rho = 0.0828 | S/aristas = 0.8616 | acept(beta) = 27.2% | delta = 0.0146 | 160s
+20% completado...
+   iter 1000 | beta = 0.5402 | rho = 0.0849 | S/aristas = 0.8683 | acept(beta) = 27.5% | delta = 0.0141 | 312s
+20% completado...
+   iter 1000 | beta = 0.5366 | rho = 0.0830 | S/aristas = 0.8673 | acept(beta) = 28.1% | delta = 0.0156 | 318s
+30% completado...
+   iter 1500 | beta = 0.5240 | rho = 0.0806 | S/aristas = 0.8564 | acept(beta) = 28.7% | delta = 0.0167 | 490s
+30% completado...
+   iter 1500 | beta = 0.5288 | rho = 0.0870 | S/aristas = 0.8663 | acept(beta) = 29.0% | delta = 0.0145 | 491s
+40% completado...
+   iter 2000 | beta = 0.5295 | rho = 0.0801 | S/aristas = 0.8609 | acept(beta) = 28.5% | delta = 0.0167 | 661s
+40% completado...
+   iter 2000 | beta = 0.5236 | rho = 0.0820 | S/aristas = 0.8609 | acept(beta) = 29.8% | delta = 0.0145 | 683s
+50% completado...
+   iter 2500 | beta = 0.5360 | rho = 0.0882 | S/aristas = 0.8637 | acept(beta) = 28.6% | delta = 0.0167 | 841s
+50% completado...
+   iter 2500 | beta = 0.5258 | rho = 0.0769 | S/aristas = 0.8519 | acept(beta) = 29.8% | delta = 0.0145 | 860s
+60% completado...
+   iter 3000 | beta = 0.5309 | rho = 0.0809 | S/aristas = 0.8605 | acept(beta) = 28.3% | delta = 0.0167 | 1002s
+60% completado...
+   iter 3000 | beta = 0.5179 | rho = 0.0779 | S/aristas = 0.8439 | acept(beta) = 29.8% | delta = 0.0145 | 1016s
+70% completado...
+   iter 3500 | beta = 0.5320 | rho = 0.0835 | S/aristas = 0.8636 | acept(beta) = 28.7% | delta = 0.0167 | 1162s
+70% completado...
+   iter 3500 | beta = 0.5217 | rho = 0.0823 | S/aristas = 0.8641 | acept(beta) = 29.7% | delta = 0.0145 | 1170s
+80% completado...
+   iter 4000 | beta = 0.5163 | rho = 0.0727 | S/aristas = 0.8429 | acept(beta) = 28.1% | delta = 0.0167 | 1320s
+80% completado...
+   iter 4000 | beta = 0.5205 | rho = 0.0833 | S/aristas = 0.8527 | acept(beta) = 29.9% | delta = 0.0145 | 1335s
+90% completado...
+   iter 4500 | beta = 0.5341 | rho = 0.0778 | S/aristas = 0.8533 | acept(beta) = 27.8% | delta = 0.0167 | 1475s
+90% completado...
+   iter 4500 | beta = 0.5386 | rho = 0.0797 | S/aristas = 0.8637 | acept(beta) = 30.0% | delta = 0.0145 | 1500s
+100% completado...
+   iter 5000 | beta = 0.5327 | rho = 0.0827 | S/aristas = 0.8646 | acept(beta) = 27.6% | delta = 0.0167 | 1638s
+100% completado...
+   iter 5000 | beta = 0.5279 | rho = 0.0766 | S/aristas = 0.8542 | acept(beta) = 30.2% | delta = 0.0145 | 1659s
+2 cadenas x 5000 iteraciones (burn 1250): 7500 muestras post combinadas
+
+--- Resumen posterior (post burn-in, cadenas combinadas) ---
+      Media     DE   EMC    n_eff CVMC(%) IC95_inf IC95_sup Geweke_z
+beta 0.5289 0.0088 6e-04 251.4268  0.1048   0.5123   0.5468  -1.1316
+rho  0.0808 0.0030 1e-04 725.9557  0.1374   0.0748   0.0865  -1.2335
+Tasa de aceptación de beta (post burn-in): 29.2% | delta final por cadena: 0.0167, 0.0145
+
+--- beta ---
+Media = 0.52891 | DE = 0.00879 | n_eff = 240 | EMC = 0.00057 | CVMC = 0.107%
+IC95% = [0.51234, 0.54677]
+
+--- rho ---
+Media = 0.08078 | DE = 0.00299 | n_eff = 703 | EMC = 0.00011 | CVMC = 0.140%
+IC95% = [0.07482, 0.08648]
+
+--- Diagnóstico de pi_i (cadenas de píxeles adelgazadas) ---
+n_eff de pi_i (promedio entre cadenas): min = 131 | mediana = 375
+CVMC de pi_i (%): mediana = 7.185 | media = 7.280 | max = 12.143
+Píxeles correctos: imagen contaminada = 89.78% | restaurada (MAP) = 98.55%
+  en regiones homogéneas = 99.47% | en bordes = 89.23% (bordes = 9.0% de los píxeles)
+rho_0 real = 0.100 | IC95% posterior de rho = [0.0748, 0.0865]
+MSE = 0.01271 | SNR = 17.22 dB | PSNR = 18.96 dB
+   (imagen contaminada: MSE = 0.10217 | SNR = 8.17 dB)
+
+================ COMPARACIÓN ENTRE NIVELES DE RUIDO ================
+ rho0 rho_post beta_post beta_DE acept_beta neff_beta CVMC_beta neff_rho
+  0.1    0.081     0.529   0.009     29.173   251.427     0.105  725.956
+ CVMC_rho pct_contaminada pct_MAP pct_homogeneas pct_bordes
+    0.137          89.783  98.547          99.47     89.228
+
+--- Métricas unificadas (para la tabla comparativa global) ---
+ nivel_ruido tiempo_s neff_min cvmc_medio    mse     snr precision_MAP
+         0.1 1658.862 131.2586      7.279 0.0127 17.2202        0.9855
+
+Resultados guardados en: /home/sosacamargo/Desktop/Cde bayes/fuentes/Code/resultados/3.2_k50 
+
+================ K = 25 vs K = 50 (rho_0 = 0.10) ================
+  K nivel_ruido beta_media rho_media      mse   snr precision_MAP
+ 25        0.05     0.5869   0.03786 0.006118 20.39        0.9943
+ 25        0.10     0.5489   0.08406 0.011045 17.83        0.9875
+ 50        0.10     0.5289   0.08078 0.012706 17.22        0.9855
+ 25        0.20     0.5125   0.18110 0.018334 15.63        0.9787
+ tasa_acept_beta tiempo_s
+          0.2746     1197
+          0.2983      963
+          0.2917     1659
+          0.2989    19888
+
+Cambio de la media de beta: -3.64%  (K25 = 0.5489 -> K50 = 0.5289)
+Cambio del MSE:             +15.04%
+
+Comparacion guardada en: /home/sosacamargo/Desktop/Cde bayes/fuentes/Code/resultados/sensibilidad/k50_comparacion.csv 

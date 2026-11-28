@@ -1,160 +1,347 @@
-Imágenes en: /home/sosacamargo/Desktop/Cde bayes/imagenes 
-Resultados en: /home/sosacamargo/Desktop/Cde bayes/Code/resultados 
+Rutas configuradas (Linux)
+  dir_raiz: /home/sosacamargo/Desktop/Cde bayes/fuentes
+  dir_img:  /home/sosacamargo/Desktop/Cde bayes/fuentes/imagenes
+  dir_out:  /home/sosacamargo/Desktop/Cde bayes/fuentes/Code/resultados
+Imágenes en: /home/sosacamargo/Desktop/Cde bayes/fuentes/imagenes 
+Resultados en: /home/sosacamargo/Desktop/Cde bayes/fuentes/Code/resultados/3.2 
 Imagen original: 5408 negros (+1), 10976 blancos (-1) | S(x0) = 30612 (0.9416 por arista)
 Beta crítico del Ising 2D en retícula cuadrada: 0.4407
 
 ================ rho_0 = 0.10 ================
 Píxeles invertidos: 1674 (10.22%)
 10% completado...
-   iter 400 | beta = 0.5654 | rho = 0.0860 | S/aristas = 0.8805 | acept(beta) = 24.8% | delta = 0.0200 | 136s
+   iter 500 | beta = 0.5606 | rho = 0.0860 | S/aristas = 0.8733 | acept(beta) = 28.6% | delta = 0.0186 | 88s
+10% completado...
+   iter 500 | beta = 0.5558 | rho = 0.0848 | S/aristas = 0.8698 | acept(beta) = 27.4% | delta = 0.0168 | 89s
 20% completado...
-   iter 800 | beta = 0.5556 | rho = 0.0853 | S/aristas = 0.8733 | acept(beta) = 24.9% | delta = 0.0173 | 269s
+   iter 1000 | beta = 0.5260 | rho = 0.0799 | S/aristas = 0.8600 | acept(beta) = 29.0% | delta = 0.0167 | 174s
+20% completado...
+   iter 1000 | beta = 0.5429 | rho = 0.0810 | S/aristas = 0.8672 | acept(beta) = 28.1% | delta = 0.0156 | 175s
 30% completado...
-   iter 1200 | beta = 0.5618 | rho = 0.0788 | S/aristas = 0.8707 | acept(beta) = 26.4% | delta = 0.0208 | 401s
+   iter 1500 | beta = 0.5378 | rho = 0.0817 | S/aristas = 0.8646 | acept(beta) = 27.7% | delta = 0.0167 | 259s
+30% completado...
+   iter 1500 | beta = 0.5629 | rho = 0.0895 | S/aristas = 0.8762 | acept(beta) = 30.1% | delta = 0.0161 | 262s
 40% completado...
-   iter 1600 | beta = 0.5345 | rho = 0.0829 | S/aristas = 0.8500 | acept(beta) = 26.1% | delta = 0.0208 | 549s
+   iter 2000 | beta = 0.5725 | rho = 0.0907 | S/aristas = 0.8944 | acept(beta) = 28.4% | delta = 0.0167 | 341s
+40% completado...
+   iter 2000 | beta = 0.5382 | rho = 0.0791 | S/aristas = 0.8641 | acept(beta) = 31.8% | delta = 0.0161 | 349s
 50% completado...
-   iter 2000 | beta = 0.5301 | rho = 0.0874 | S/aristas = 0.8583 | acept(beta) = 26.0% | delta = 0.0208 | 691s
+   iter 2500 | beta = 0.5549 | rho = 0.0904 | S/aristas = 0.8722 | acept(beta) = 29.2% | delta = 0.0167 | 431s
+50% completado...
+   iter 2500 | beta = 0.5597 | rho = 0.0816 | S/aristas = 0.8736 | acept(beta) = 32.0% | delta = 0.0161 | 431s
 60% completado...
-   iter 2400 | beta = 0.5662 | rho = 0.0864 | S/aristas = 0.8704 | acept(beta) = 26.2% | delta = 0.0208 | 830s
+   iter 3000 | beta = 0.5531 | rho = 0.0862 | S/aristas = 0.8810 | acept(beta) = 29.9% | delta = 0.0167 | 515s
+60% completado...
+   iter 3000 | beta = 0.5407 | rho = 0.0839 | S/aristas = 0.8677 | acept(beta) = 31.8% | delta = 0.0161 | 517s
 70% completado...
-   iter 2800 | beta = 0.5500 | rho = 0.0843 | S/aristas = 0.8673 | acept(beta) = 26.9% | delta = 0.0208 | 1033s
+   iter 3500 | beta = 0.5718 | rho = 0.0818 | S/aristas = 0.8765 | acept(beta) = 30.0% | delta = 0.0167 | 602s
+70% completado...
+   iter 3500 | beta = 0.5507 | rho = 0.0812 | S/aristas = 0.8693 | acept(beta) = 31.3% | delta = 0.0161 | 604s
 80% completado...
-   iter 3200 | beta = 0.5326 | rho = 0.0819 | S/aristas = 0.8602 | acept(beta) = 26.5% | delta = 0.0208 | 1149s
+   iter 4000 | beta = 0.5485 | rho = 0.0835 | S/aristas = 0.8725 | acept(beta) = 30.6% | delta = 0.0167 | 693s
+80% completado...
+   iter 4000 | beta = 0.5624 | rho = 0.0885 | S/aristas = 0.8811 | acept(beta) = 31.2% | delta = 0.0161 | 694s
 90% completado...
-   iter 3600 | beta = 0.5555 | rho = 0.0877 | S/aristas = 0.8815 | acept(beta) = 26.0% | delta = 0.0208 | 1268s
+   iter 4500 | beta = 0.5443 | rho = 0.0833 | S/aristas = 0.8743 | acept(beta) = 31.3% | delta = 0.0161 | 875s
+90% completado...
+   iter 4500 | beta = 0.5723 | rho = 0.0935 | S/aristas = 0.8867 | acept(beta) = 30.8% | delta = 0.0167 | 877s
 100% completado...
-   iter 4000 | beta = 0.5557 | rho = 0.0845 | S/aristas = 0.8730 | acept(beta) = 25.7% | delta = 0.0208 | 5912s
+   iter 5000 | beta = 0.5589 | rho = 0.0871 | S/aristas = 0.8817 | acept(beta) = 31.5% | delta = 0.0161 | 957s
+100% completado...
+   iter 5000 | beta = 0.5450 | rho = 0.0831 | S/aristas = 0.8638 | acept(beta) = 30.9% | delta = 0.0167 | 963s
+10% completado...
+   iter 500 | beta = 0.5671 | rho = 0.0886 | S/aristas = 0.8808 | acept(beta) = 27.0% | delta = 0.0156 | 89s
+10% completado...
+   iter 500 | beta = 0.5342 | rho = 0.0890 | S/aristas = 0.8622 | acept(beta) = 29.2% | delta = 0.0168 | 86s
+20% completado...
+   iter 1000 | beta = 0.5366 | rho = 0.0780 | S/aristas = 0.8540 | acept(beta) = 29.4% | delta = 0.0162 | 174s
+20% completado...
+   iter 1000 | beta = 0.5564 | rho = 0.0822 | S/aristas = 0.8733 | acept(beta) = 30.0% | delta = 0.0186 | 183s
+30% completado...
+   iter 1500 | beta = 0.5496 | rho = 0.0867 | S/aristas = 0.8720 | acept(beta) = 29.3% | delta = 0.0214 | 270s
+30% completado...
+   iter 1500 | beta = 0.5413 | rho = 0.0854 | S/aristas = 0.8637 | acept(beta) = 29.6% | delta = 0.0167 | 265s
+40% completado...
+   iter 2000 | beta = 0.5424 | rho = 0.0804 | S/aristas = 0.8612 | acept(beta) = 29.0% | delta = 0.0167 | 361s
+40% completado...
+   iter 2000 | beta = 0.5490 | rho = 0.0831 | S/aristas = 0.8768 | acept(beta) = 27.8% | delta = 0.0214 | 369s
+50% completado...
+   iter 2500 | beta = 0.5652 | rho = 0.0871 | S/aristas = 0.8837 | acept(beta) = 29.6% | delta = 0.0167 | 460s
+50% completado...
+   iter 2500 | beta = 0.5438 | rho = 0.0829 | S/aristas = 0.8710 | acept(beta) = 26.8% | delta = 0.0214 | 469s
+60% completado...
+   iter 3000 | beta = 0.5391 | rho = 0.0815 | S/aristas = 0.8714 | acept(beta) = 28.8% | delta = 0.0167 | 560s
+60% completado...
+   iter 3000 | beta = 0.5816 | rho = 0.0922 | S/aristas = 0.8858 | acept(beta) = 26.4% | delta = 0.0214 | 572s
+70% completado...
+   iter 3500 | beta = 0.5771 | rho = 0.0883 | S/aristas = 0.8850 | acept(beta) = 29.3% | delta = 0.0167 | 655s
+70% completado...
+   iter 3500 | beta = 0.5543 | rho = 0.0865 | S/aristas = 0.8805 | acept(beta) = 26.1% | delta = 0.0214 | 668s
+80% completado...
+   iter 4000 | beta = 0.5516 | rho = 0.0788 | S/aristas = 0.8619 | acept(beta) = 30.1% | delta = 0.0167 | 743s
+80% completado...
+   iter 4000 | beta = 0.5540 | rho = 0.0789 | S/aristas = 0.8709 | acept(beta) = 26.5% | delta = 0.0214 | 759s
+90% completado...
+   iter 4500 | beta = 0.5448 | rho = 0.0858 | S/aristas = 0.8701 | acept(beta) = 30.4% | delta = 0.0167 | 834s
+90% completado...
+   iter 4500 | beta = 0.5235 | rho = 0.0821 | S/aristas = 0.8545 | acept(beta) = 26.2% | delta = 0.0214 | 849s
+100% completado...
+   iter 5000 | beta = 0.5490 | rho = 0.0881 | S/aristas = 0.8706 | acept(beta) = 30.4% | delta = 0.0167 | 922s
+100% completado...
+   iter 5000 | beta = 0.5500 | rho = 0.0837 | S/aristas = 0.8705 | acept(beta) = 26.0% | delta = 0.0214 | 938s
+4 cadenas x 5000 iteraciones (burn 1250): 15000 muestras post combinadas
 
---- Resumen posterior (post burn-in) ---
-      Media     DE    EMC    n_eff CVMC(%) IC95_inf IC95_sup Geweke_z
-beta 0.5482 0.0118 0.0014  66.8053  0.2625   0.5280   0.5726   3.2539
-rho  0.0840 0.0032 0.0002 233.2670  0.2461   0.0779   0.0900   4.3937
-Tasa de aceptación de beta (post burn-in): 25.6% (delta final = 0.0208)
+--- Resumen posterior (post burn-in, cadenas combinadas) ---
+      Media     DE   EMC     n_eff CVMC(%) IC95_inf IC95_sup Geweke_z
+beta 0.5489 0.0113 6e-04  349.3338  0.1099   0.5279   0.5728  -2.4129
+rho  0.0841 0.0031 1e-04 1026.1941  0.1155   0.0780   0.0901  -3.1397
+Tasa de aceptación de beta (post burn-in): 29.8% | delta final por cadena: 0.0167, 0.0161, 0.0214, 0.0167
 
 --- beta ---
-Media = 0.54815 | DE = 0.01176 | n_eff = 67 | EMC = 0.00144 | CVMC = 0.262%
-IC95% = [0.52799, 0.57263]
+Media = 0.54888 | DE = 0.01127 | n_eff = 354 | EMC = 0.00060 | CVMC = 0.109%
+IC95% = [0.52787, 0.57281]
 
 --- rho ---
-Media = 0.08397 | DE = 0.00316 | n_eff = 233 | EMC = 0.00021 | CVMC = 0.246%
-IC95% = [0.07794, 0.09003]
+Media = 0.08406 | DE = 0.00311 | n_eff = 1019 | EMC = 0.00010 | CVMC = 0.116%
+IC95% = [0.07796, 0.09008]
 
 --- Diagnóstico de pi_i (cadenas de píxeles adelgazadas) ---
-n_eff de pi_i: min = 32 | mediana = 300
-CVMC de pi_i (%): mediana = 0.334 | media = 3.785 | max = 44.972
-Píxeles correctos: imagen contaminada = 89.78% | restaurada (MAP) = 98.77%
-  en regiones homogéneas = 99.70% | en bordes = 89.36% (bordes = 9.0% de los píxeles)
-rho_0 real = 0.100 | IC95% posterior de rho = [0.0779, 0.0900]
-MSE = 0.01110 | SNR = 17.81 dB | PSNR = 19.55 dB
+n_eff de pi_i (promedio entre cadenas): min = 194 | mediana = 375
+CVMC de pi_i (%): mediana = 7.205 | media = 7.285 | max = 10.019
+Píxeles correctos: imagen contaminada = 89.78% | restaurada (MAP) = 98.75%
+  en regiones homogéneas = 99.69% | en bordes = 89.30% (bordes = 9.0% de los píxeles)
+rho_0 real = 0.100 | IC95% posterior de rho = [0.0780, 0.0901]
+MSE = 0.01104 | SNR = 17.83 dB | PSNR = 19.57 dB
    (imagen contaminada: MSE = 0.10217 | SNR = 8.17 dB)
 
 ================ rho_0 = 0.05 ================
 Píxeles invertidos: 818 (4.99%)
 10% completado...
-   iter 400 | beta = 0.6068 | rho = 0.0408 | S/aristas = 0.8994 | acept(beta) = 29.8% | delta = 0.0240 | 105s
+   iter 500 | beta = 0.5761 | rho = 0.0382 | S/aristas = 0.8963 | acept(beta) = 29.6% | delta = 0.0222 | 82s
+10% completado...
+   iter 500 | beta = 0.5743 | rho = 0.0372 | S/aristas = 0.8895 | acept(beta) = 30.2% | delta = 0.0207 | 83s
 20% completado...
-   iter 800 | beta = 0.5838 | rho = 0.0357 | S/aristas = 0.8960 | acept(beta) = 28.0% | delta = 0.0288 | 280s
+   iter 1000 | beta = 0.5897 | rho = 0.0369 | S/aristas = 0.8982 | acept(beta) = 29.3% | delta = 0.0246 | 169s
+20% completado...
+   iter 1000 | beta = 0.5953 | rho = 0.0378 | S/aristas = 0.8987 | acept(beta) = 30.0% | delta = 0.0207 | 169s
 30% completado...
-   iter 1200 | beta = 0.5657 | rho = 0.0321 | S/aristas = 0.8866 | acept(beta) = 26.0% | delta = 0.0288 | 509s
+   iter 1500 | beta = 0.6255 | rho = 0.0398 | S/aristas = 0.9062 | acept(beta) = 29.3% | delta = 0.0221 | 254s
+30% completado...
+   iter 1500 | beta = 0.5803 | rho = 0.0360 | S/aristas = 0.8904 | acept(beta) = 29.6% | delta = 0.0238 | 260s
 40% completado...
-   iter 1600 | beta = 0.5737 | rho = 0.0344 | S/aristas = 0.8854 | acept(beta) = 24.6% | delta = 0.0288 | 754s
+   iter 2000 | beta = 0.5863 | rho = 0.0378 | S/aristas = 0.8991 | acept(beta) = 29.4% | delta = 0.0221 | 346s
+40% completado...
+   iter 2000 | beta = 0.5733 | rho = 0.0380 | S/aristas = 0.8906 | acept(beta) = 27.9% | delta = 0.0238 | 349s
 50% completado...
-   iter 2000 | beta = 0.5802 | rho = 0.0350 | S/aristas = 0.8923 | acept(beta) = 23.8% | delta = 0.0288 | 1015s
+   iter 2500 | beta = 0.5975 | rho = 0.0410 | S/aristas = 0.9048 | acept(beta) = 29.9% | delta = 0.0221 | 436s
+50% completado...
+   iter 2500 | beta = 0.5792 | rho = 0.0391 | S/aristas = 0.8962 | acept(beta) = 28.0% | delta = 0.0238 | 438s
 60% completado...
-   iter 2400 | beta = 0.5993 | rho = 0.0377 | S/aristas = 0.8974 | acept(beta) = 23.8% | delta = 0.0288 | 1253s
+   iter 3000 | beta = 0.5867 | rho = 0.0393 | S/aristas = 0.8933 | acept(beta) = 29.2% | delta = 0.0221 | 526s
+60% completado...
+   iter 3000 | beta = 0.5742 | rho = 0.0393 | S/aristas = 0.8921 | acept(beta) = 27.6% | delta = 0.0238 | 529s
 70% completado...
-   iter 2800 | beta = 0.5931 | rho = 0.0378 | S/aristas = 0.8980 | acept(beta) = 23.5% | delta = 0.0288 | 1391s
+   iter 3500 | beta = 0.5907 | rho = 0.0377 | S/aristas = 0.8955 | acept(beta) = 27.5% | delta = 0.0238 | 623s
+70% completado...
+   iter 3500 | beta = 0.5961 | rho = 0.0408 | S/aristas = 0.9064 | acept(beta) = 29.5% | delta = 0.0221 | 624s
 80% completado...
-   iter 3200 | beta = 0.5747 | rho = 0.0360 | S/aristas = 0.8888 | acept(beta) = 22.8% | delta = 0.0288 | 1516s
+   iter 4000 | beta = 0.6039 | rho = 0.0419 | S/aristas = 0.9031 | acept(beta) = 29.1% | delta = 0.0221 | 1030s
+80% completado...
+   iter 4000 | beta = 0.5980 | rho = 0.0422 | S/aristas = 0.8971 | acept(beta) = 27.5% | delta = 0.0238 | 1032s
 90% completado...
-   iter 3600 | beta = 0.6250 | rho = 0.0426 | S/aristas = 0.9042 | acept(beta) = 22.4% | delta = 0.0288 | 1649s
+   iter 4500 | beta = 0.5819 | rho = 0.0379 | S/aristas = 0.8943 | acept(beta) = 29.1% | delta = 0.0221 | 1115s
+90% completado...
+   iter 4500 | beta = 0.6059 | rho = 0.0415 | S/aristas = 0.8995 | acept(beta) = 27.6% | delta = 0.0238 | 1120s
 100% completado...
-   iter 4000 | beta = 0.5676 | rho = 0.0362 | S/aristas = 0.8879 | acept(beta) = 22.5% | delta = 0.0288 | 1770s
+   iter 5000 | beta = 0.5762 | rho = 0.0372 | S/aristas = 0.8898 | acept(beta) = 29.1% | delta = 0.0221 | 1196s
+100% completado...
+   iter 5000 | beta = 0.5851 | rho = 0.0356 | S/aristas = 0.8926 | acept(beta) = 27.7% | delta = 0.0238 | 1197s
+10% completado...
+   iter 500 | beta = 0.5685 | rho = 0.0332 | S/aristas = 0.8833 | acept(beta) = 28.6% | delta = 0.0193 | 78s
+10% completado...
+   iter 500 | beta = 0.5891 | rho = 0.0351 | S/aristas = 0.8913 | acept(beta) = 29.6% | delta = 0.0193 | 78s
+20% completado...
+   iter 1000 | beta = 0.5961 | rho = 0.0391 | S/aristas = 0.8995 | acept(beta) = 29.6% | delta = 0.0238 | 155s
+20% completado...
+   iter 1000 | beta = 0.5981 | rho = 0.0382 | S/aristas = 0.8978 | acept(beta) = 30.2% | delta = 0.0238 | 157s
+30% completado...
+   iter 1500 | beta = 0.5720 | rho = 0.0366 | S/aristas = 0.8887 | acept(beta) = 30.1% | delta = 0.0246 | 233s
+30% completado...
+   iter 1500 | beta = 0.6173 | rho = 0.0394 | S/aristas = 0.9032 | acept(beta) = 29.7% | delta = 0.0221 | 234s
+40% completado...
+   iter 2000 | beta = 0.5868 | rho = 0.0390 | S/aristas = 0.8920 | acept(beta) = 28.6% | delta = 0.0246 | 313s
+40% completado...
+   iter 2000 | beta = 0.6093 | rho = 0.0372 | S/aristas = 0.8948 | acept(beta) = 29.1% | delta = 0.0221 | 321s
+50% completado...
+   iter 2500 | beta = 0.5764 | rho = 0.0352 | S/aristas = 0.8934 | acept(beta) = 28.8% | delta = 0.0246 | 393s
+50% completado...
+   iter 2500 | beta = 0.6131 | rho = 0.0419 | S/aristas = 0.9067 | acept(beta) = 28.5% | delta = 0.0221 | 402s
+60% completado...
+   iter 3000 | beta = 0.5687 | rho = 0.0415 | S/aristas = 0.8865 | acept(beta) = 28.0% | delta = 0.0246 | 479s
+60% completado...
+   iter 3000 | beta = 0.5734 | rho = 0.0370 | S/aristas = 0.8949 | acept(beta) = 28.2% | delta = 0.0221 | 482s
+70% completado...
+   iter 3500 | beta = 0.5730 | rho = 0.0354 | S/aristas = 0.8857 | acept(beta) = 27.8% | delta = 0.0246 | 562s
+70% completado...
+   iter 3500 | beta = 0.5696 | rho = 0.0366 | S/aristas = 0.8882 | acept(beta) = 27.6% | delta = 0.0221 | 567s
+80% completado...
+   iter 4000 | beta = 0.5922 | rho = 0.0382 | S/aristas = 0.8972 | acept(beta) = 27.4% | delta = 0.0246 | 648s
+80% completado...
+   iter 4000 | beta = 0.5911 | rho = 0.0374 | S/aristas = 0.8953 | acept(beta) = 27.9% | delta = 0.0221 | 650s
+90% completado...
+   iter 4500 | beta = 0.5704 | rho = 0.0375 | S/aristas = 0.8962 | acept(beta) = 27.4% | delta = 0.0246 | 734s
+90% completado...
+   iter 4500 | beta = 0.6185 | rho = 0.0424 | S/aristas = 0.9069 | acept(beta) = 27.9% | delta = 0.0221 | 736s
+100% completado...
+   iter 5000 | beta = 0.5737 | rho = 0.0364 | S/aristas = 0.8901 | acept(beta) = 27.4% | delta = 0.0246 | 1095s
+100% completado...
+   iter 5000 | beta = 0.6022 | rho = 0.0426 | S/aristas = 0.9039 | acept(beta) = 28.0% | delta = 0.0221 | 1099s
+4 cadenas x 5000 iteraciones (burn 1250): 15000 muestras post combinadas
 
---- Resumen posterior (post burn-in) ---
-      Media     DE    EMC    n_eff CVMC(%) IC95_inf IC95_sup Geweke_z
-beta 0.5861 0.0113 0.0012  95.3871  0.1975   0.5660   0.6118  -1.5588
-rho  0.0378 0.0021 0.0001 354.9334  0.2931   0.0339   0.0421  -2.5718
-Tasa de aceptación de beta (post burn-in): 21.2% (delta final = 0.0288)
+--- Resumen posterior (post burn-in, cadenas combinadas) ---
+      Media     DE   EMC     n_eff CVMC(%) IC95_inf IC95_sup Geweke_z
+beta 0.5869 0.0137 7e-04  415.8891  0.1143   0.5622   0.6151   1.9994
+rho  0.0379 0.0022 1e-04 1167.8322  0.1713   0.0336   0.0423   1.5008
+Tasa de aceptación de beta (post burn-in): 27.5% | delta final por cadena: 0.0238, 0.0221, 0.0221, 0.0246
 
 --- beta ---
-Media = 0.58609 | DE = 0.01131 | n_eff = 95 | EMC = 0.00116 | CVMC = 0.198%
-IC95% = [0.56595, 0.61176]
+Media = 0.58693 | DE = 0.01368 | n_eff = 402 | EMC = 0.00068 | CVMC = 0.116%
+IC95% = [0.56217, 0.61506]
 
 --- rho ---
-Media = 0.03784 | DE = 0.00209 | n_eff = 355 | EMC = 0.00011 | CVMC = 0.293%
-IC95% = [0.03392, 0.04214]
+Media = 0.03786 | DE = 0.00222 | n_eff = 1022 | EMC = 0.00007 | CVMC = 0.183%
+IC95% = [0.03365, 0.04230]
 
 --- Diagnóstico de pi_i (cadenas de píxeles adelgazadas) ---
-n_eff de pi_i: min = 66 | mediana = 300
-CVMC de pi_i (%): mediana = 0.000 | media = 1.655 | max = 40.201
+n_eff de pi_i (promedio entre cadenas): min = 230 | mediana = 375
+CVMC de pi_i (%): mediana = 7.254 | media = 7.276 | max = 9.263
 Píxeles correctos: imagen contaminada = 95.01% | restaurada (MAP) = 99.43%
   en regiones homogéneas = 99.77% | en bordes = 96.00% (bordes = 9.0% de los píxeles)
-rho_0 real = 0.050 | IC95% posterior de rho = [0.0339, 0.0421]
-MSE = 0.00616 | SNR = 20.36 dB | PSNR = 22.10 dB
+rho_0 real = 0.050 | IC95% posterior de rho = [0.0336, 0.0423]
+MSE = 0.00612 | SNR = 20.39 dB | PSNR = 22.13 dB
    (imagen contaminada: MSE = 0.04993 | SNR = 11.28 dB)
 
 ================ rho_0 = 0.20 ================
 Píxeles invertidos: 3336 (20.36%)
 10% completado...
-   iter 400 | beta = 0.5156 | rho = 0.1764 | S/aristas = 0.8351 | acept(beta) = 27.0% | delta = 0.0200 | 131s
+   iter 500 | beta = 0.5007 | rho = 0.1772 | S/aristas = 0.8165 | acept(beta) = 27.4% | delta = 0.0168 | 76s
+10% completado...
+   iter 500 | beta = 0.4935 | rho = 0.1770 | S/aristas = 0.8179 | acept(beta) = 26.6% | delta = 0.0156 | 79s
 20% completado...
-   iter 800 | beta = 0.5172 | rho = 0.1839 | S/aristas = 0.8445 | acept(beta) = 24.4% | delta = 0.0170 | 265s
+   iter 1000 | beta = 0.5107 | rho = 0.1871 | S/aristas = 0.8382 | acept(beta) = 27.1% | delta = 0.0136 | 155s
+20% completado...
+   iter 1000 | beta = 0.5041 | rho = 0.1760 | S/aristas = 0.8230 | acept(beta) = 27.4% | delta = 0.0141 | 156s
 30% completado...
-   iter 1200 | beta = 0.5199 | rho = 0.1831 | S/aristas = 0.8391 | acept(beta) = 25.3% | delta = 0.0170 | 434s
+   iter 1500 | beta = 0.5041 | rho = 0.1789 | S/aristas = 0.8238 | acept(beta) = 27.6% | delta = 0.0145 | 233s
+30% completado...
+   iter 1500 | beta = 0.5173 | rho = 0.1804 | S/aristas = 0.8279 | acept(beta) = 27.8% | delta = 0.0126 | 235s
 40% completado...
-   iter 1600 | beta = 0.4953 | rho = 0.1731 | S/aristas = 0.8110 | acept(beta) = 25.1% | delta = 0.0170 | 615s
+   iter 2000 | beta = 0.5106 | rho = 0.1824 | S/aristas = 0.8390 | acept(beta) = 28.5% | delta = 0.0145 | 19384s
+40% completado...
+   iter 2000 | beta = 0.5135 | rho = 0.1801 | S/aristas = 0.8326 | acept(beta) = 28.5% | delta = 0.0126 | 19389s
 50% completado...
-   iter 2000 | beta = 0.5256 | rho = 0.1903 | S/aristas = 0.8479 | acept(beta) = 25.7% | delta = 0.0170 | 777s
+   iter 2500 | beta = 0.5003 | rho = 0.1784 | S/aristas = 0.8191 | acept(beta) = 28.6% | delta = 0.0145 | 19459s
+50% completado...
+   iter 2500 | beta = 0.5044 | rho = 0.1766 | S/aristas = 0.8254 | acept(beta) = 29.2% | delta = 0.0126 | 19472s
 60% completado...
-   iter 2400 | beta = 0.5316 | rho = 0.1899 | S/aristas = 0.8517 | acept(beta) = 25.2% | delta = 0.0170 | 926s
+   iter 3000 | beta = 0.5098 | rho = 0.1783 | S/aristas = 0.8181 | acept(beta) = 28.8% | delta = 0.0145 | 19542s
+60% completado...
+   iter 3000 | beta = 0.5059 | rho = 0.1773 | S/aristas = 0.8198 | acept(beta) = 29.2% | delta = 0.0126 | 19562s
 70% completado...
-   iter 2800 | beta = 0.5044 | rho = 0.1788 | S/aristas = 0.8250 | acept(beta) = 25.1% | delta = 0.0170 | 1087s
+   iter 3500 | beta = 0.5177 | rho = 0.1805 | S/aristas = 0.8354 | acept(beta) = 28.6% | delta = 0.0145 | 19623s
+70% completado...
+   iter 3500 | beta = 0.4959 | rho = 0.1808 | S/aristas = 0.8142 | acept(beta) = 29.3% | delta = 0.0126 | 19646s
 80% completado...
-   iter 3200 | beta = 0.5170 | rho = 0.1848 | S/aristas = 0.8457 | acept(beta) = 24.7% | delta = 0.0170 | 1253s
+   iter 4000 | beta = 0.5067 | rho = 0.1799 | S/aristas = 0.8302 | acept(beta) = 28.4% | delta = 0.0145 | 19699s
+80% completado...
+   iter 4000 | beta = 0.5073 | rho = 0.1739 | S/aristas = 0.8209 | acept(beta) = 29.8% | delta = 0.0126 | 19730s
 90% completado...
-   iter 3600 | beta = 0.5205 | rho = 0.1852 | S/aristas = 0.8398 | acept(beta) = 25.1% | delta = 0.0170 | 1415s
+   iter 4500 | beta = 0.4999 | rho = 0.1773 | S/aristas = 0.8185 | acept(beta) = 28.3% | delta = 0.0145 | 19778s
+90% completado...
+   iter 4500 | beta = 0.5214 | rho = 0.1843 | S/aristas = 0.8441 | acept(beta) = 30.2% | delta = 0.0126 | 19810s
 100% completado...
-   iter 4000 | beta = 0.4989 | rho = 0.1769 | S/aristas = 0.8217 | acept(beta) = 24.7% | delta = 0.0170 | 1560s
+   iter 5000 | beta = 0.4990 | rho = 0.1735 | S/aristas = 0.8153 | acept(beta) = 28.1% | delta = 0.0145 | 19854s
+100% completado...
+   iter 5000 | beta = 0.5359 | rho = 0.1921 | S/aristas = 0.8590 | acept(beta) = 30.6% | delta = 0.0126 | 19888s
+10% completado...
+   iter 500 | beta = 0.5108 | rho = 0.1798 | S/aristas = 0.8322 | acept(beta) = 27.4% | delta = 0.0151 | 90s
+10% completado...
+   iter 500 | beta = 0.5134 | rho = 0.1763 | S/aristas = 0.8269 | acept(beta) = 26.8% | delta = 0.0156 | 85s
+20% completado...
+   iter 1000 | beta = 0.5252 | rho = 0.1828 | S/aristas = 0.8493 | acept(beta) = 28.0% | delta = 0.0127 | 169s
+20% completado...
+   iter 1000 | beta = 0.5163 | rho = 0.1865 | S/aristas = 0.8439 | acept(beta) = 28.1% | delta = 0.0151 | 161s
+30% completado...
+   iter 1500 | beta = 0.5090 | rho = 0.1809 | S/aristas = 0.8284 | acept(beta) = 29.3% | delta = 0.0114 | 249s
+30% completado...
+   iter 1500 | beta = 0.5040 | rho = 0.1754 | S/aristas = 0.8267 | acept(beta) = 28.0% | delta = 0.0179 | 238s
+40% completado...
+   iter 2000 | beta = 0.5059 | rho = 0.1731 | S/aristas = 0.8325 | acept(beta) = 31.4% | delta = 0.0114 | 327s
+40% completado...
+   iter 2000 | beta = 0.5386 | rho = 0.1879 | S/aristas = 0.8605 | acept(beta) = 27.3% | delta = 0.0179 | 317s
+50% completado...
+   iter 2500 | beta = 0.5215 | rho = 0.1795 | S/aristas = 0.8327 | acept(beta) = 32.4% | delta = 0.0114 | 887s
+50% completado...
+   iter 2500 | beta = 0.5086 | rho = 0.1803 | S/aristas = 0.8303 | acept(beta) = 26.4% | delta = 0.0179 | 873s
+60% completado...
+   iter 3000 | beta = 0.5102 | rho = 0.1787 | S/aristas = 0.8311 | acept(beta) = 33.0% | delta = 0.0114 | 969s
+60% completado...
+   iter 3000 | beta = 0.4907 | rho = 0.1776 | S/aristas = 0.7995 | acept(beta) = 25.8% | delta = 0.0179 | 952s
+70% completado...
+   iter 3500 | beta = 0.5070 | rho = 0.1799 | S/aristas = 0.8295 | acept(beta) = 33.0% | delta = 0.0114 | 1046s
+70% completado...
+   iter 3500 | beta = 0.5240 | rho = 0.1851 | S/aristas = 0.8430 | acept(beta) = 25.8% | delta = 0.0179 | 1034s
+80% completado...
+   iter 4000 | beta = 0.5358 | rho = 0.1817 | S/aristas = 0.8452 | acept(beta) = 33.2% | delta = 0.0114 | 1124s
+80% completado...
+   iter 4000 | beta = 0.5225 | rho = 0.1760 | S/aristas = 0.8362 | acept(beta) = 25.4% | delta = 0.0179 | 1110s
+90% completado...
+   iter 4500 | beta = 0.5206 | rho = 0.1866 | S/aristas = 0.8510 | acept(beta) = 33.8% | delta = 0.0114 | 1204s
+90% completado...
+   iter 4500 | beta = 0.5143 | rho = 0.1802 | S/aristas = 0.8250 | acept(beta) = 25.4% | delta = 0.0179 | 1188s
+100% completado...
+   iter 5000 | beta = 0.5325 | rho = 0.1823 | S/aristas = 0.8488 | acept(beta) = 33.9% | delta = 0.0114 | 1277s
+100% completado...
+   iter 5000 | beta = 0.5087 | rho = 0.1790 | S/aristas = 0.8319 | acept(beta) = 25.2% | delta = 0.0179 | 1264s
+4 cadenas x 5000 iteraciones (burn 1250): 15000 muestras post combinadas
 
---- Resumen posterior (post burn-in) ---
-      Media     DE    EMC    n_eff CVMC(%) IC95_inf IC95_sup Geweke_z
-beta 0.5095 0.0104 0.0014  53.7433  0.2794   0.4893   0.5298  -1.7064
-rho  0.1803 0.0043 0.0004 143.1255  0.2010   0.1718   0.1888  -1.4631
-Tasa de aceptación de beta (post burn-in): 24.9% (delta final = 0.0170)
+--- Resumen posterior (post burn-in, cadenas combinadas) ---
+      Media     DE   EMC     n_eff CVMC(%) IC95_inf IC95_sup Geweke_z
+beta 0.5125 0.0098 6e-04  319.0996  0.1075   0.4942   0.5335  -1.3656
+rho  0.1811 0.0042 1e-04 1097.5150  0.0700   0.1728   0.1893  -1.1406
+Tasa de aceptación de beta (post burn-in): 29.9% | delta final por cadena: 0.0126, 0.0145, 0.0114, 0.0179
 
 --- beta ---
-Media = 0.50946 | DE = 0.01044 | n_eff = 54 | EMC = 0.00142 | CVMC = 0.279%
-IC95% = [0.48934, 0.52978]
+Media = 0.51253 | DE = 0.00985 | n_eff = 306 | EMC = 0.00056 | CVMC = 0.110%
+IC95% = [0.49416, 0.53346]
 
 --- rho ---
-Media = 0.18034 | DE = 0.00434 | n_eff = 143 | EMC = 0.00036 | CVMC = 0.201%
-IC95% = [0.17178, 0.18875]
+Media = 0.18110 | DE = 0.00420 | n_eff = 996 | EMC = 0.00013 | CVMC = 0.073%
+IC95% = [0.17284, 0.18932]
 
 --- Diagnóstico de pi_i (cadenas de píxeles adelgazadas) ---
-n_eff de pi_i: min = 37 | mediana = 300
-CVMC de pi_i (%): mediana = 6.656 | media = 8.156 | max = 41.037
-Píxeles correctos: imagen contaminada = 79.64% | restaurada (MAP) = 97.79%
-  en regiones homogéneas = 99.36% | en bordes = 81.98% (bordes = 9.0% de los píxeles)
-rho_0 real = 0.200 | IC95% posterior de rho = [0.1718, 0.1888]
-MSE = 0.01875 | SNR = 15.53 dB | PSNR = 17.27 dB
+n_eff de pi_i (promedio entre cadenas): min = 176 | mediana = 365
+CVMC de pi_i (%): mediana = 7.212 | media = 7.347 | max = 10.388
+Píxeles correctos: imagen contaminada = 79.64% | restaurada (MAP) = 97.87%
+  en regiones homogéneas = 99.40% | en bordes = 82.38% (bordes = 9.0% de los píxeles)
+rho_0 real = 0.200 | IC95% posterior de rho = [0.1728, 0.1893]
+MSE = 0.01833 | SNR = 15.63 dB | PSNR = 17.37 dB
    (imagen contaminada: MSE = 0.20361 | SNR = 5.17 dB)
 
 ================ COMPARACIÓN ENTRE NIVELES DE RUIDO ================
  rho0 rho_post beta_post beta_DE acept_beta neff_beta CVMC_beta neff_rho
- 0.10    0.084     0.548   0.012     25.567    66.805     0.262  233.267
- 0.05    0.038     0.586   0.011     21.200    95.387     0.198  354.933
- 0.20    0.180     0.509   0.010     24.900    53.743     0.279  143.125
+ 0.10    0.084     0.549   0.011     29.827   349.334     0.110 1026.194
+ 0.05    0.038     0.587   0.014     27.460   415.889     0.114 1167.832
+ 0.20    0.181     0.513   0.010     29.887   319.100     0.108 1097.515
  CVMC_rho pct_contaminada pct_MAP pct_homogeneas pct_bordes
-    0.246          89.783  98.773         99.705     89.363
-    0.293          95.007  99.426         99.765     96.003
-    0.201          79.639  97.791         99.356     81.978
+    0.116          89.783  98.755         99.691     89.295
+    0.171          95.007  99.426         99.765     96.003
+    0.070          79.639  97.870         99.403     82.385
 
 --- Métricas unificadas (para la tabla comparativa global) ---
- nivel_ruido tiempo_s neff_min cvmc_medio    mse     snr precision_MAP
-        0.10 5912.245  31.7964     3.7847 0.0111 17.8081        0.9877
-        0.05 1769.896  65.8549     1.6551 0.0062 20.3624        0.9943
-        0.20 1559.901  36.7552     8.1547 0.0188 15.5294        0.9779
+ nivel_ruido   tiempo_s neff_min cvmc_medio    mse     snr precision_MAP
+        0.10   963.0486 193.9580     7.2842 0.0110 17.8287        0.9875
+        0.05  1196.7697 229.9635     7.2756 0.0061 20.3941        0.9943
+        0.20 19887.7244 176.1693     7.3457 0.0183 15.6276        0.9787
 
-Resultados guardados en: /home/sosacamargo/Desktop/Cde bayes/Code/resultados 
+Resultados guardados en: /home/sosacamargo/Desktop/Cde bayes/fuentes/Code/resultados/3.2 

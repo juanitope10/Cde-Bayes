@@ -242,15 +242,18 @@ no es interpretable) y con $n_{\text{eff}}$ por columna de la cadena
 adelgazada.
 
 Sobre las trazas guardadas, `convergencia.R` añade la batería completa que
-piden los criterios modernos de diagnóstico: **$\widehat R$ de Gelman–Rubin
-sobre segmentos** (*split-R̂*, clásico y por rangos con su IC superior vía
-`gelman.diag`), **ESS *bulk* y *tail*** (sobre rangos), **Heidelberger–Welch**
-(estacionariedad y semi-amplitud), **Raftery–Lewis** (iteraciones necesarias
-para el cuantil 2.5 %) y ACF numérica en retardos fijos. Como cada escenario
-corre una sola cadena, la traza post-calentamiento se divide en 4 segmentos y
-el $\widehat R$ se calcula entre ellos: detecta deriva y mezcla lenta dentro de
-la cadena (así marcó la cola de $\beta$ en el 3.2 y de $\lambda$ en el 3.4),
-pero no sustituye a varias cadenas independientes. Los resultados por modelo y
+piden los criterios modernos de diagnóstico: **$\widehat R$ de Gelman–Rubin**
+(clásico y por rangos con su IC superior vía `gelman.diag`), **ESS *bulk* y
+*tail*** (sobre rangos y con la densidad espectral del `mcmc.list`),
+**Heidelberger–Welch** (estacionariedad y semi-amplitud), **Raftery–Lewis**
+(iteraciones necesarias para el cuantil 2.5 %) y ACF numérica en retardos
+fijos. En el **3.2** cada escenario corre **4 cadenas independientes**: el
+$\widehat R$ se calcula entre cadenas (validación definitiva), con 2 segmentos
+por cadena como complemento, y Geweke/HW/Raftery se reportan de la peor cadena.
+En el **3.3 y 3.4** (cadena única por escenario) la traza post-calentamiento se
+divide en 4 segmentos y el $\widehat R$ se calcula entre ellos: detecta deriva y
+mezcla lenta dentro de la cadena (así marcó la cola de $\lambda$ en el 3.4), pero
+no sustituye a varias cadenas independientes. Los resultados por modelo y
 escenario quedan en `Code/resultados/convergencia/` (CSV y PNG de trazas por
 segmentos + ACF).
 
@@ -266,8 +269,10 @@ o rechaza casi siempre (pasos gigantes); la calibración fija el punto de
 máxima eficiencia.
 
 **Dónde lo usamos.** `3.2.R` adapta $\delta$ cada 50 iteraciones del
-calentamiento hacia un blanco de 30% (`delta * 1.20` si acepta > 35%, `* 0.85`
-si < 15%) y lo congela al terminar el burn-in. `3.3.R`/`3.4.R` van más allá:
+calentamiento hacia un blanco de 30% (`delta * 1.15` si la tasa del bloque
+supera 34%, `* 0.90` si baja de 26%; banda que sustituyó a una más estrecha
+que dejaba la aceptación final en 21–26%) y lo congela al terminar el
+burn-in. `3.3.R`/`3.4.R` van más allá:
 la escala $s$ se ajusta cada 25 iteraciones con la regla
 $s \leftarrow s\cdot\exp\{1.5(\alpha - 0.3)\}$ recortada a $[0.5,2]$ y la
 **covarianza de la propuesta se re-estima cada 50** (de los últimos 100 estados,
@@ -458,7 +463,7 @@ informe de discusión.
 | **Muestreo por rejilla en escala log** para condicionales discretas (`exp(lp - max(lp))`) | 08-comparacion, 09 | Nuestras condicionales no cerradas son continuas ($\tau,\lambda$) y van con MH; la rejilla serviría si se pone una previa discreta a algún hiperparámetro |
 | **Integración numérica por grilla** de posteriores no cerradas | 05 (ejercicio) | Innecesaria con MCMC en los modelos del caso |
 | **Data augmentation** para modelos $t$ / probit ($\zeta_i^2$, $z_i$) | 07 (ejercicios) | Son de otros modelos; la idea de auxiliares sí se usa (intercambio) |
-| **Gelman-Rubin con varias cadenas** y batería `heidel/raftery.diag` | 07 | Cada escenario corre **una** cadena larga; la estabilidad se verificó con cadenas independientes e inicializaciones opuestas (ver punto 3.3). La batería `heidel/raftery.diag` y el $\widehat R$ sobre segmentos (split-R̂ por rangos) están **implementados** en `convergencia.R`; el Gelman–Rubin multicaso con 4 cadenas independientes sigue siendo **candidato para después** |
+| **Gelman-Rubin con varias cadenas** y batería `heidel/raftery.diag` | 07 | **Implementado en el 3.2**: cada escenario corre 4 cadenas con inicializaciones dispersas y `convergencia.R` calcula el $\widehat R$ multicaseno (entre cadenas + 2 segmentos por cadena), la batería `heidel/raftery/geweke` por cadena (peor caso) y el ESS vía `mcmc.list`. En 3.3 y 3.4 (cadena única) la estabilidad sigue verificándose con la batería sobre segmentos y con cadenas independientes del punto 3.3 |
 | **Label switching, co-clustering, ARI, k-means** | 09, 10-agrupamiento | No hay modelos de mezcla ni agrupamiento en el caso |
 | **Estandarización de datos (scale/unscale)** | 10-agrupamiento | Las imágenes ya viven en $[0,1]$: las previas se eligen directamente en esa escala |
 | **Regularización Ridge/Lasso, g-prior** | 12 | Son estrategias de regresión lineal; el caso no tiene estructura de regresión. La idea de **previa de información unitaria** sí se usa (variante de sensibilidad de $\sigma^2$, punto 17.7) |
@@ -577,7 +582,7 @@ criterios que usé es:
 | CVMC$(\%) = 100\cdot\text{EMC}/|\text{media}|$ | $<5\%$ en **todo** parámetro escalar | estándar del curso (cuaderno 07) |
 | Tasa de aceptación MH | blanco $\approx 30\%$ (banda de trabajo 15–35%) | cuaderno 13-regresion_poisson |
 | $n_{\text{eff}}$ (tamaño efectivo) | suficiente para que el EMC sea despreciable frente a la DE posterior | cuaderno 07 |
-| Split-$\widehat R$ por rangos (Vehtari et al.) | $<1.01$ entre segmentos de la cadena | diagnóstico bayesiano moderno (`convergencia.R`) |
+| Split-$\widehat R$ por rangos (Vehtari et al.) | $<1.01$ entre cadenas (3.2) o entre segmentos de la cadena (3.3, 3.4) | diagnóstico bayesiano moderno (`convergencia.R`) |
 | Heidelberger–Welch | no rechazar estacionariedad ($p>0.05$) y semi-amplitud $<$ 10 % de la DE | `heidel.diag` de `coda` |
 | Raftery–Lewis | iteraciones necesarias $\le$ iteraciones disponibles (cuantil 2.5 %) | `raftery.diag` de `coda` |
 | Sensibilidad a las previas | conclusiones estables al debilitar/informatizar previas con las mismas medias | verificación propia (`sensibilidad.R`) |
@@ -942,17 +947,18 @@ sido innecesaria y potencialmente sesgadora.
 | Decisión | Valor | Razón de la elección |
 |:--|:--|:--|
 | Niveles de contaminación $\rho_0$ | 0.10 (principal), 0.05, 0.20 | Prescritos por las actividades 2 y 5 del caso. Se corre primero el 0.10 (el nivel del enunciado principal) y después los dos adicionales |
-| $B$ (iteraciones) | 4.000 | Criterio de @sec-eleccion: se corre lo que exige el CVMC $<5\%$, ni más ni menos. Con 3.000 muestras post-*burn-in*, los CVMC de $\beta$ y $\rho$ quedan en 0.20–0.29% en los tres escenarios: holgura de un orden de magnitud bajo el umbral |
-| *Burn-in* | 1.000 (25% de $B$) | La inicialización es informada ($\boldsymbol{x}=\boldsymbol{y}$, $\beta=0.5$, $\rho=0.10$): la cadena arranca cerca de la posterior y 1.000 iteraciones bastan para estabilizar las trazas; la adaptación de $\delta$ termina justo al acabar el calentamiento |
-| $\delta$ (varianza de propuesta de $\beta$) | $\delta_0=0.02$, adaptativo | La propuesta $\beta^*=\beta+\textsf{N}(0,\delta^2)$ es simétrica (se rechazan $\beta^*\le 0$). Un $\delta$ fijo es mala idea porque la escala adecuada de $\beta$ cambia con el nivel de ruido; por eso se adapta cada 50 iteraciones del calentamiento: $\times 1.20$ si la aceptación supera 35%, $\times 0.85$ si baja de 15% (blanco 30%, cuaderno 13). Evidencia de que funciona: $\delta$ final = 0.0208 / 0.0288 / 0.0170 en los tres escenarios (todos partieron de 0.02) y la aceptación queda en 21–26%, dentro de la banda 15–35% |
-| Adaptación solo en el calentamiento | 1.000 primeras iteraciones | Si la propuesta siguiera adaptándose después, la cadena dejaría de ser un MCMC válido (se pierde la convergencia ergódica garantizada): exigencia del cuaderno 13 |
+| $B$ (iteraciones) | 5.000 por cadena | Criterio de @sec-eleccion: se corre lo que exige el CVMC $<5\%$, ni más ni menos. Con 15.000 muestras combinadas (4 cadenas × 3.750 post-*burn-in*), los CVMC de $\beta$ y $\rho$ quedan en 0.07–0.17% en los tres escenarios: holgura de más de un orden de magnitud bajo el umbral |
+| Cadenas independientes | 4, con puntos de partida dispersos | La corrida definitiva usa $\widehat R$ multicaseno: $\beta\in\{0.5,0.30,0.70,0.90\}$, $\rho\in\{0.10,0.03,0.25,0.35\}$ y $\boldsymbol{x}\in\{$30% invertido, $-\boldsymbol{y}$, aleatoria$\}$; las medias combinan las 4 y los tests de convergencia se calculan entre cadenas |
+| *Burn-in* | 1.250 por cadena (25% de $B$) | La cadena 1 arranca informada ($\boldsymbol{x}=\boldsymbol{y}$, $\beta=0.5$, $\rho=0.10$); con las cadenas dispersas, 1.250 iteraciones bastan para que cada una estabilice su traza desde su propio arranque; la adaptación de $\delta$ termina justo al acabar el calentamiento |
+| $\delta$ (varianza de propuesta de $\beta$) | $\delta_0=0.02$, adaptativo | La propuesta $\beta^*=\beta+\textsf{N}(0,\delta^2)$ es simétrica (se rechazan $\beta^*\le 0$). Un $\delta$ fijo es mala idea porque la escala adecuada de $\beta$ cambia con el nivel de ruido; por eso se adapta cada 50 iteraciones del calentamiento: $\times 1.15$ si la aceptación supera 34%, $\times 0.90$ si baja de 26% (blanco 30%, banda estrecha alrededor del cuaderno 13). Evidencia de que funciona: $\delta$ final entre 0.011 y 0.025 según cadena y escenario (todos partieron de 0.02) y la aceptación queda en 27.5–29.9%, pegada al blanco |
+| Adaptación solo en el calentamiento | 1.250 primeras iteraciones por cadena | Si la propuesta siguiera adaptándose después, la cadena dejaría de ser un MCMC válido (se pierde la convergencia ergódica garantizada): exigencia del cuaderno 13 |
 | $K$ (barridos de Gibbs para $\boldsymbol{X}^*$) | 25, con arranque en caliente | Ver razonamiento detallado abajo |
-| $\beta_0$ (valor inicial) | 0.5 | Arranque informado (cuadernos 06/07): sobre $\beta_c$ y en la media de su previa; acorta el calentamiento |
-| $\rho$ inicial | 0.10 | El nivel de ruido principal del caso; con $P$ grande el valor inicial es irrelevante tras el *burn-in*, pero arrancar en la escala correcta acorta el calentamiento |
-| $\boldsymbol{x}$ inicial | $\boldsymbol{y}$ | La imagen observada ya contiene la silueta: es el arranque natural y está cerca del modo posterior |
-| *Thin* (cadena de píxeles) | 10 | Memoria: la cadena post-*burn-in* completa serían $3.000\times16.384$ estados; almacenada en bytes 0/1 y adelgazada 1 de cada 10 son $300\times16.384\approx 5$ MB por escenario (frente a ~49 MB sin adelgazar, o ~200 MB en dobles). Con 300 estados por píxel se estiman $\pi_i$, cuantiles e IC95% con $n_{\text{eff}}$ medido por columna |
-| Semilla | `2026 + k` ($k=1,2,3$ por nivel) | Reproducibilidad exacta de cada escenario por separado: todos los números de este documento se regeneran idénticos |
-| Modo de prueba `CDE_RAPIDO` | $B=120$, *burn* 40, $K=5$, *thin* 4 | Valida el código completo en ~2 min antes de pagar los ~30 min de una corrida larga: detecta errores de indexación o de dominio sin consumir la corrida real |
+| $\beta_0$ (valores iniciales) | 0.5 (cadena 1); 0.30, 0.70, 0.90 (cadenas 2–4) | La cadena 1 usa el arranque informado (cuadernos 06/07); las demás se dispersan para que el $\widehat R$ falle si no convergen entre sí |
+| $\rho$ inicial | 0.10 (cadena 1); 0.03, 0.25, 0.35 (cadenas 2–4) | El nivel principal del caso en la cadena 1; el resto cubre el rango de los tres escenarios |
+| $\boldsymbol{x}$ inicial | $\boldsymbol{y}$ (cadena 1); 30% invertido, $-\boldsymbol{y}$, aleatoria (cadenas 2–4) | La cadena 1 arranca en la imagen observada (cerca del modo posterior); las demás prueban arranques deliberadamente malos |
+| *Thin* (cadena de píxeles) | 10 | Memoria: post-*burn-in* hay $3.750\times4=15.000$ imágenes por escenario; almacenadas en bytes 0/1 y adelgazadas 1 de cada 10 son $375\times4\times16.384\approx 25$ MB por escenario (frente a ~1.970 MB en dobles sin adelgazar). Con 375 estados por píxel y cadena se estiman $\pi_i$, cuantiles e IC95% con $n_{\text{eff}}$ medido por columna |
+| Semilla | `2026 + k` (escenario $k$) y `2026 + k + 1000 j` (cadena $j$) | Reproducibilidad exacta: el ruido es idéntico para las 4 cadenas de un escenario (misma $\boldsymbol{y}$) y cada cadena es independiente pero reproducible |
+| Modo de prueba `CDE_RAPIDO` | $B=120$, *burn* 40, $K=5$, *thin* 4 | Valida el código completo en ~2 min antes de pagar las ~2 h de una corrida larga: detecta errores de indexación o de dominio sin consumir la corrida real |
 
 **Por qué $K=25$ (y qué se sabe de su sesgo).** El intercambio exacto exigiría
 simular $\boldsymbol{X}^*$ en equilibrio exacto de $p(\boldsymbol{x}\mid\beta^*)$,
@@ -966,28 +972,35 @@ coste dominante del escenario; (ii) la imagen auxiliar arranca **en caliente**
 desde el estado actual de $\boldsymbol{x}$, que ya está cerca del equilibrio del
 Ising con $\beta^*$ (porque $\beta^*$ está cerca de $\beta$: $\delta$ es
 pequeño), de modo que 25 barridos mezclan lo bastante para que la razón de
-aceptación sea fiel; (iii) la consecuencia del $K$ finito afecta al **valor
-absoluto de $\beta$** (que se interpreta siempre con esa salvedad), no a las
-conclusiones de restauración. La verificación sensible recomendada en el código
-(`config$K`) es re-correr un escenario con $K=50$ y comparar la media de $\beta$:
-la sensibilidad a $K$ es un hecho declarado, no un descuido.
+aceptación sea fiel; (iii) la consecuencia del $K$ finito afecta sobre todo al
+**valor absoluto de $\beta$** (que se interpreta siempre con esa salvedad) y solo
+levevemente a la restauración. La verificación recomendada en el código
+(`config$K`) —re-correr con $K=50$ y comparar— **ya se ejecutó**
+(`3.2_k50.R`, $\rho_0=0.10$, 2 cadenas de 5,000; `k50_comparacion.csv`): la
+media de $\beta$ baja un **3.64 %** (0.5489 → 0.5289), confirmando la dirección
+del sesgo documentado, $\rho$ baja de 0.0841 a 0.0808 y el MSE de restauración
+sube un 15 % (0.0110 → 0.0127) mientras la precisión MAP casi no se mueve
+(98.75 % → 98.55 %). Con $K=50$ el costo por iteración casi se duplica
+(1,659 s vs 963 s por cadena); las conclusiones cualitativas son las mismas, así
+que $K=25$ sigue siendo el compromiso elegido.
 
 ### Cómo verificar que la elección es buena (3.2)
 
-- **Aceptación de $\beta$ post-*burn-in*: 25.6% / 21.2% / 24.9%**
-  ($\rho_0 = 0.10/0.05/0.20$): dentro de la banda 15–35% y alrededor del blanco
-  30% → la adaptación de $\delta$ cumple su función.
-- **CVMC escalares: 0.20–0.29%** ($\beta$: 0.26/0.20/0.28%; $\rho$:
-  0.25/0.29/0.20%) con $n_{\text{eff}}$ de 54–355 sobre 3.000 muestras: un orden
-  de magnitud por debajo del umbral del 5%.
-- **Contraste con la verdad conocida**: precisión MAP 97.8–99.4% (el dato
+- **Aceptación de $\beta$ post-*burn-in*: 29.8% / 27.5% / 29.9%**
+  ($\rho_0 = 0.10/0.05/0.20$): dentro de la banda 15–35% y pegada al blanco
+  30% → la adaptación de $\delta$ cumple su función (la corrida previa, con
+  banda 15–35% ancha, se quedaba en 21–26%).
+- **CVMC escalares: 0.07–0.17%** ($\beta$: 0.11/0.11/0.11%; $\rho$:
+  0.12/0.17/0.07%) con $n_{\text{eff}}$ de 319–1.168 sobre 15.000 muestras
+  combinadas: dos órdenes de magnitud por debajo del umbral del 5%.
+- **Contraste con la verdad conocida**: precisión MAP 97.9–99.4% (el dato
   contaminado daba 79.6–95.0%); $\rho$ estimado con el sesgo leve documentado
-  (0.084 / 0.038 / 0.180 frente a 0.10 / 0.05 / 0.20), que es comportamiento del
+  (0.084 / 0.038 / 0.181 frente a 0.10 / 0.05 / 0.20), que es comportamiento del
   modelo, no un fallo del muestreador.
-- **Reproducibilidad**: semillas fijas por escenario; cualquier re-ejecución
-  reproduce los mismos números.
+- **Reproducibilidad**: semillas fijas por escenario y por cadena; cualquier
+  re-ejecución reproduce los mismos números.
 
-## Resultados (cadenas de $B = 4000$, *burn-in* 1000)
+## Resultados (4 cadenas de $B = 5000$, *burn-in* 1250)
 
 ```{r}
 #| label: res-ising
@@ -1047,7 +1060,7 @@ knitr::kable(p32, caption = "Precisión (% de píxeles correctos) por tipo de re
 
 **Lectura de los resultados:**
 
-- La regla MAP recupera **97.8–99.4%** de los píxeles (el dato contaminado
+- La regla MAP recupera **97.9–99.4%** de los píxeles (el dato contaminado
   tenía 79.6–95.0% de aciertos). En regiones homogéneas la precisión supera
   99.3%; en bordes (9% de los píxeles) alcanza 82–96%: el modelo limpia ruido
   aislado sin destruir la silueta.
@@ -1056,14 +1069,14 @@ knitr::kable(p32, caption = "Precisión (% de píxeles correctos) por tipo de re
   consistente con una imagen de regiones homogéneas con bordes nítidos. A mayor
   ruido, menor $\beta$ (el modelo "confía" menos en la homogeneidad).
 - $\rho$ se estima con **sesgo leve a la baja**: 0.084 vs 0.10 (IC95%
-  [0.078, 0.090]), 0.038 vs 0.05, 0.180 vs 0.20. Interpretación: algunos
+  [0.078, 0.090]), 0.038 vs 0.05, 0.181 vs 0.20. Interpretación: algunos
   píxeles contaminados (sobre todo en bordes) quedan "absorbidos" por el campo
   $X$ (la mayoría local los corrige hacia el estado del borde), de modo que la
   cadena estima menos desacuerdos $x_i \neq y_i$ de los que realmente se
   inyectaron. Lo reporto tal cual: es comportamiento del modelo, no un error de
-  código (las cadenas convergen con CVMC < 0.3%).
-- Todos los CVMC escalares están entre 0.20% y 0.29% (muy por debajo del 5%),
-  con $n_{\text{eff}}$ de 54–355 sobre 3,000 muestras posteriores.
+  código (las 4 cadenas convergen con CVMC $\le$ 0.17%).
+- Todos los CVMC escalares están entre 0.07% y 0.17% (muy por debajo del 5%),
+  con $n_{\text{eff}}$ de 319–1.168 sobre 15,000 muestras posteriores combinadas.
 
 # Script `3.3.R` — Escala de grises: modelo GMRF {#sec-33}
 
@@ -1749,17 +1762,20 @@ Este script **no ejecuta MCMC**: lee los tres archivos
 
 | Modelo | Ruido | Tiempo (min) | $n_{\text{eff}}$ min | CVMC (%) | MSE | SNR (dB) | PSNR (dB) | Prec. MAP (%) |
 |:--|:--|--:|--:|--:|--:|--:|--:|--:|
-| Ising | $\rho_0 = 0.10$ | 98.5 | 32 | 0.254 | 0.011 | 17.81 | 19.55 | 98.77 |
-| Ising | $\rho_0 = 0.05$ | 29.5 | 66 | 0.245 | 0.006 | 20.36 | 22.10 | 99.43 |
-| Ising | $\rho_0 = 0.20$ | 26.0 | 37 | 0.240 | 0.019 | 15.53 | 17.27 | 97.79 |
-| GMRF grises | $\sigma_0 = 0.10$ | 8.3 | 245 | 0.239 | 0.004 | 18.78 | 23.51 | — |
-| GMRF grises | $\sigma_0 = 0.05$ | 8.2 | 116 | 0.160 | 0.002 | 21.85 | 26.57 | — |
-| GMRF grises | $\sigma_0 = 0.20$ | 7.2 | 77 | 0.343 | 0.006 | 17.33 | 22.06 | — |
-| GMRF RGB | $\sigma_0 = 0.10$ | 42.8 | 13 | 1.276 | 0.004 | 18.48 | 23.70 | — |
-| GMRF RGB | $\sigma_0 = 0.05$ | 26.1 | 26 | 0.823 | 0.002 | 22.78 | 28.01 | — |
-| GMRF RGB | $\sigma_0 = 0.20$ | 25.4 | 14 | 1.028 | 0.012 | 13.93 | 19.16 | — |
+| Ising | $\rho_0 = 0.10$ | 31.7 | 194 | 0.11 | 0.01104 | 17.83 | 19.57 | 98.75 |
+| Ising | $\rho_0 = 0.05$ | 38.3 | 230 | 0.14 | 0.00612 | 20.39 | 22.13 | 99.43 |
+| Ising | $\rho_0 = 0.20$ | 352.7 | 176 | 0.09 | 0.01833 | 15.63 | 17.37 | 97.87 |
+| GMRF grises | $\sigma_0 = 0.10$ | 4.7 | 245 | 0.24 | 0.00446 | 18.78 | 23.51 | — |
+| GMRF grises | $\sigma_0 = 0.05$ | 4.0 | 116 | 0.16 | 0.00220 | 21.85 | 26.57 | — |
+| GMRF grises | $\sigma_0 = 0.20$ | 6.5 | 77 | 0.34 | 0.00623 | 17.33 | 22.06 | — |
+| GMRF RGB | $\sigma_0 = 0.10$ | 24.7 | 13 | 1.28 | 0.00427 | 18.48 | 23.70 | — |
+| GMRF RGB | $\sigma_0 = 0.05$ | 24.0 | 26 | 0.82 | 0.00158 | 22.78 | 28.01 | — |
+| GMRF RGB | $\sigma_0 = 0.20$ | 209.8 | 14 | 1.03 | 0.01214 | 13.93 | 19.16 | — |
 
-*Tabla comparativa global (idéntica a la de `Code/resultados/4/tabla_global.tex`).*
+*Tabla comparativa global (idéntica a la de
+`Code/resultados/4/tabla_global.tex`). Tiempos del Ising = tiempo por pared del
+escenario (el de $\rho_0=0.20$ quedó inflado por contención de la máquina, sin
+efecto en los resultados).*
 
 # Historial de corridas, pruebas y correcciones {#sec-historial}
 
@@ -1818,13 +1834,35 @@ finales, esta es la cronología real del trabajo:
 13. **Este documento** (`explicacion_completa.qmd` → `.html`), con todas las
     tablas generadas dinámicamente desde los `.rds` (así no pueden discrepar de
     los resultados reales).
+14. **Corrida multicaseno del Ising (26–27 nov 2026).** `3.2.R` reescrito para
+    4 cadenas con inicializaciones dispersas y semillas `2026+k+1000j`;
+    adaptación de $\delta$ ensanchada a la banda 26–34 % (antes dejaba la
+    aceptación en 21–26 %); tiempos de escenario redefinidos como tiempo por
+    pared (31.7 / 38.3 / 352.7 min; el escenario 0.20 quedó inflado por
+    contención de 5.4 h con swap saturado, sin efecto en los resultados).
+    `convergencia.R` calcula ahora el $\widehat R$ multicaseno (ya no hay
+    "multicaseno pendiente" para el Ising).
+15. **Comparación $K=50$** (`3.2_k50.R`, exit 0): −3.64 % en $\beta$, +15 % en
+    MSE con MAP casi igual; sesgo de $K$ cuantificado (`k50_comparacion.csv`).
+16. **Sensibilidad y verificación del Ising (27–28 nov).**
+    `sensibilidad_ising.R` (5 variantes de previa con la misma semilla de
+    ruido, checkpoint por variante) y `verificaciones.R` (contrastes: las seis
+    probabilidades del Ising son 1.000; `contrastes.csv`). La máquina sufrió
+    contención/swap y un reinicio el 27 nov 22:40 que mató el pipeline a media
+    sensibilidad: se reanudó con `correr_pipeline_ising_resume.sh` (k50
+    detectado como ya hecho) y el watcher `correr_verificaciones_post.sh`
+    completó la batería (exit 0). La corrida de sensibilidad terminó sus cinco
+    variantes pero abortó al final con un error de parse cosmético provocado
+    por editar el script mientras R lo leía (regla `gobierna`); los artefactos
+    CSV/RDS/PNG quedaron intactos y una re-ejecución con checkpoint confirmó
+    exit 0.
 
 # Discusión final {#sec-discusion}
 
 **Papel del suavizado espacial.** En el modelo de Ising, $\beta$ controla la
 probabilidad de que dos píxeles vecinos compartan estado; con $\beta$ posterior
 por encima de $\beta_c \approx 0.44$, la regla MAP limpia ruido aislado
-preservando los bordes de la silueta (precisión 98–99% global, 82–96% en
+preservando los bordes de la silueta (precisión 97.9–99.4% global, 82–96% en
 bordes). En los GMRF, $\lambda$ pondera las diferencias cuadráticas entre
 vecinos: valores grandes producen restauraciones suaves ($\lambda \approx
 27$–$47$ en grises, $300$–$580$ en RGB, donde la precisión efectiva es
@@ -1850,7 +1888,7 @@ factorizar matrices de precisión); el exchange algorithm depende de $K$ finito
 exige cadenas largas para cumplir CVMC < 5%; y el suavizado global de los GMRF
 desenfoca bordes agudos, mientras que el Ising discreto los preserva mejor.
 
-**Comparación entre modelos.** El binario recupera 97.8–99.4% de los píxeles; en
+**Comparación entre modelos.** El binario recupera 97.9–99.4% de los píxeles; en
 grises la mejora de MSE va del 9% (ruido bajo, por la confusión comentada) al
 84% (ruido alto); en RGB del 36% al 69%, con prestaciones parejas entre
 canales. Incorporar dependencia espacial mejora la restauración en todos los
@@ -1862,7 +1900,9 @@ que queda, concentrada en bordes y detalles.
 ```bash
 cd "Cde bayes/Code"
 Rscript 3.1.R        # exploración y verificación (~10 s)
-Rscript 3.2.R        # Ising, 3 niveles (~30 min)
+Rscript 3.2.R        # Ising, 3 niveles, 4 cadenas × 5,000 (~2 h)
+Rscript 3.2_k50.R    # Ising con K=50, comparación de sesgo (~30 min)
+Rscript sensibilidad_ising.R # 5 variantes de previa del Ising (~60 min)
 Rscript 3.3.R        # GMRF grises, 3 niveles (~25 min con CDE_LOGDET=espectral)
 Rscript 3.4.R        # GMRF RGB, 3 niveles (~60 min con CDE_LOGDET=espectral)
 Rscript 4.R          # tabla global + LaTeX + discusión
@@ -1873,7 +1913,8 @@ Variables de entorno útiles:
 
 | Variable | Efecto |
 |:--|:--|
-| `CDE_RAPIDO=TRUE` | Cadenas cortas de prueba (valida el código en ~2 min) |
+| `CDE_RAPIDO=TRUE` | Cadenas cortas de prueba (valida el código en ~2 min; salida aparte en `3.2_rapido/`) |
+| `CDE_K` / `CDE_CADENAS` / `CDE_NIVELES` / `CDE_SUFIXO` | Overrides de `3.2.R` (K, cadenas, niveles de ruido, sufijo de salida) sin editar el script |
 | `CDE_LOGDET=espectral` | Log-determinante exacto vía autovalores (~20× más rápido; validado idéntico a Cholesky) |
 
 Todas las salidas quedan en `Code/resultados/`: figuras (paneles por escenario,

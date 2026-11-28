@@ -416,8 +416,12 @@ $p(\cdot\mid\beta^*)$.
   (*critical slowing down*), lo que aumenta el $K$ necesario.
 
 Se usó $K=25$ como compromiso entre costo (cada barrido auxiliar cuesta lo mismo
-que un barrido de la cadena principal) y aproximación. Una verificación
-recomendable es repetir con $K=50$ y comparar la posterior de $\beta$.
+que un barrido de la cadena principal) y aproximación. La verificación
+recomendable —repetir con $K=50$ y comparar la posterior de $\beta$— **ya se
+corrió** (`3.2_k50.R`, $\rho_0=0.10$): $\beta$ baja de 0.5489 a 0.5289
+(−3.64 %) y el MSE sube un 15 %, con la precisión MAP prácticamente igual
+(98.75 % → 98.55 %); las conclusiones no cambian (`k50_comparacion.csv`,
+Limitaciones, ítem 1).
 
 # Algoritmo MCMC completo
 
@@ -574,28 +578,40 @@ puede ser del orden de cientos.
 En cada iteración se ejecutan los tres pasos del Algoritmo 1. Además:
 
 - **Adaptación de $\delta$ solo durante el calentamiento.** Cada 50 iteraciones
-  se calcula la tasa de aceptación del bloque: si supera 35 %, $\delta\leftarrow1.2\,\delta$;
-  si es menor que 15 %, $\delta\leftarrow0.85\,\delta$. Al terminar el
-  calentamiento $\delta$ se congela. Adaptar durante toda la cadena rompería la
+  se calcula la tasa de aceptación del bloque: si supera 34 %, $\delta\leftarrow1.15\,\delta$;
+  si es menor que 26 %, $\delta\leftarrow0.90\,\delta$ (blanco: 30 %). Al terminar
+  el calentamiento $\delta$ se congela. Adaptar durante toda la cadena rompería la
   propiedad de Markov y la validez de la distribución estacionaria.
 - **Estimación de $\pi_i$ sin guardar todas las imágenes.** Tras el
   calentamiento se acumula `conteo_mas <- conteo_mas + (x == 1)`; al final
   $\hat\pi_i$ = conteo / número de iteraciones.
 - **Cadena de píxeles adelgazada.** Se guarda una de cada 10 imágenes, en bytes
-  0/1 (`as.raw`), para calcular el tamaño efectivo de muestra de cada $\hat\pi_i$.
-  Guardar las 3,000 imágenes como números reales ocuparía unos 390 MB por escenario.
-- **Semillas.** `set.seed(2026 + k)` en el escenario $k$; los resultados son
-  exactamente reproducibles.
+  0/1 (`as.raw`), para calcular el tamaño efectivo de muestra de cada $\hat\pi_i$:
+  375 imágenes por cadena (1,500 por escenario con las 4 cadenas). Guardar las
+  15,000 muestras post como números reales ocuparía unos 1,970 MB por escenario.
+- **Cuatro cadenas independientes por escenario.** El escenario se repite con
+  valores iniciales dispersos (sección de inicialización); las medias e IC
+  combinan las 4 cadenas y el $\widehat R$ multicaseno es el test de convergencia
+  definitivo.
+- **Semillas.** `set.seed(2026 + k)` en el escenario $k$ (mismo ruido para todas
+  las cadenas) y `set.seed(2026 + k + 1000 j)` en la cadena $j$; los resultados
+  son exactamente reproducibles.
 
 ## Costo computacional
 
 Cada iteración realiza $1+K = 26$ barridos de Gibbs (uno de la cadena y 25 de la
 imagen auxiliar). Cada barrido son dos productos dispersos de costo $O(P)$, así
 que el costo por iteración es $O\big((1+K)P\big)$ y está dominado por el paso de
-$\beta$. En la práctica, unos 0.4 s por iteración, es decir, unos 26 minutos por
-escenario de 4,000 iteraciones. El costo crece linealmente con el número de
-píxeles, pero el $K$ necesario y la autocorrelación también crecen con el tamaño
-de la imagen, por lo que el método escala peor que linealmente.
+$\beta$. En la práctica, 0.18–0.24 s por iteración y cadena (920–1,200 s por
+cadena de 5,000); con las 4 cadenas corriendo de a 2 en paralelo, un escenario
+tarda unos 30–40 min y los tres, alrededor de 2 h de cómputo. La corrida real
+del 26/11 midió por pared 31.7 min ($\rho_0=0.10$) y 38.3 min
+($\rho_0=0.05$); el nivel $\rho_0=0.20$ quedó afectado por un episodio de
+contención de la máquina (swap: 7.8 s por iteración durante ~5.4 h) y tardó
+5.9 h, con resultados idénticos a los de una corrida normal (el MCMC es
+determinista dada la semilla). El costo crece linealmente
+con el número de píxeles, pero el $K$ necesario y la autocorrelación también
+crecen con el tamaño de la imagen, por lo que el método escala peor que linealmente.
 
 # Elección de hiperparámetros y ajustes
 
@@ -608,17 +624,33 @@ cambian el modelo.
 |:--|:--|:--|
 | $\beta\sim\textsf{G}(a_\beta,b_\beta)$ | $\textsf{G}(2,4)$ | Media $0.5$, DE $0.35$, moda $0.25$; IC 95 % previo $[0.06,\,1.39]$; $\textsf{Pr}(\beta>\beta_c)\approx0.47$. Densidad nula en $\beta=0$; neutral respecto a la transición de fase. |
 | $\rho\sim\textsf{Beta}(a_\rho,b_\rho)$ | $\textsf{Beta}(1,1)$ truncada | Uniforme en $(0,\tfrac12)$: ningún nivel de ruido es favorecido. |
-| Iteraciones $B$ | 4,000 | CVMC de $\beta$ y $\rho$ muy por debajo del 5 %. |
-| Calentamiento | 1,000 | Se descarta el tránsito desde el valor inicial; quedan 3,000 muestras. |
-| $\delta$ inicial | 0.02 | Adaptado en el calentamiento hacia 15–35 % de aceptación. Valores finales: 0.021, 0.029 y 0.017 para $\rho_0=0.10,\,0.05,\,0.20$. |
+| Iteraciones $B$ | 5,000 por cadena | CVMC de $\beta$ y $\rho$ ≈ 0.1 %, muy por debajo del 5 %. |
+| Cadenas | 4 | Puntos de partida dispersos: $\widehat R$ multicaseno y medias combinadas (15,000 muestras post). |
+| Calentamiento | 1,250 por cadena | Se descarta el tránsito desde cada valor inicial; quedan 3,750 muestras por cadena. |
+| $\delta$ inicial | 0.02 | Adaptado en el calentamiento hacia 26–34 % de aceptación (blanco 30 %). Valores finales por cadena: 0.016–0.021 ($\rho_0=0.10$), 0.022–0.025 (0.05) y 0.011–0.018 (0.20). |
 | $K$ | 25 | Compromiso costo/aproximación (sección 5.3). |
-| Inicialización | $\boldsymbol{x}=\boldsymbol{y}$, $\beta=0.5$, $\rho=0.10$ | Punto de partida razonable que acorta el calentamiento. |
+| Inicialización | cad. 1: $\boldsymbol{x}=\boldsymbol{y}$, $\beta=0.5$, $\rho=0.10$; cad. 2–4: $\beta\in\{0.30,0.70,0.90\}$, $\rho\in\{0.03,0.25,0.35\}$, $\boldsymbol{x}\in\{$30 % invertido, $-\boldsymbol{y}$, aleatoria$\}$ | Dispersión que hace fallar el $\widehat R$ si las cadenas no convergen entre sí. |
 | Adelgazamiento de píxeles | 10 | Memoria. |
 
 **Sensibilidad a la previa.** La DE posterior de $\beta$ es $\approx0.011$, unas
 30 veces menor que la previa ($0.35$); en $\rho$, los conteos previos $a_\rho=b_\rho=1$
 son despreciables frente a $P=16{,}384$. Las conclusiones no dependen de forma
 apreciable de los hiperparámetros.
+
+*Verificación empírica* (`sensibilidad_ising.R`, escenario $\rho_0=0.10$, cinco
+variantes con la misma semilla de ruido — 1,689 volteos idénticos en las cinco,
+semilla 2026 del script, distinta de la 2027 del principal que dio 1,674;
+1 cadena × 4,000 iteraciones con quemado 1,000): la media posterior de $\beta$
+va de 0.5507 (débil, $\textsf{G}(1,2)$) a 0.5516 (informativa,
+$\textsf{G}(4,8)$) — un rango de 0.0009, unas dos décimas de DE — y el IC 95 %
+se estrecha apenas en la previa info-unitaria (DE 0.0109 frente a 0.0119 de la
+base). En $\rho$: 0.08605–0.08623 (0.2 % de rango). El MSE oscila entre
+0.00958 y 0.00964 (0.7 %) y la precisión MAP entre 98.91 % y 98.93 %; la
+aceptación de $\beta$ queda en 27.8–29.2 % en las cinco. Ninguna conclusión
+cambia de previa (`sensibilidad_ising.csv`).
+
+![Densidades posteriores de $\beta$ y $\rho$ bajo las cinco variantes de previa
+(escenario $\rho_0=0.10$).](Code/resultados/sensibilidad/sensibilidad_ising_previas.png){#fig-sens-ising}
 
 # Estimación posterior y restauración
 
@@ -630,7 +662,8 @@ $$
 \hat\pi_i = \frac{1}{T}\sum_{t=1}^{T}\mathbb{I}\big(x_i^{(t)}=+1\big),
 $$
 
-donde $x_i^{(t)}$ son los estados tras el calentamiento ($T=3{,}000$). Por el
+donde $x_i^{(t)}$ son los estados tras el calentamiento ($T=15{,}000$: 4
+cadenas × 375 muestras combinadas). Por el
 teorema ergódico, $\hat\pi_i\to\pi_i$ casi seguramente cuando $T\to\infty$.
 $\hat\pi_i$ integra la incertidumbre sobre $\beta$ y $\rho$, porque cada
 iteración usa los valores muestreados de ambos.
@@ -696,36 +729,39 @@ Para cada parámetro escalar $\theta\in\{\beta,\rho\}$ se reporta:
 
 ![Traza y ACF de $\rho$ con $\rho_0=0.10$.](Code/resultados/3.2/diag_rho_0.10.png){#fig-rho}
 
-**Lectura de las figuras.** La traza de $\beta$ (@fig-beta) oscila alrededor de
-0.545 sin tendencia sostenida, aunque permanece algo más alta (0.55–0.58) durante
-las primeras ~400 iteraciones posteriores al calentamiento y repite una excursión
-similar cerca de la iteración 2,400. Su ACF decae muy lentamente (≈0.15 en el
-retardo 60), lo que explica $n_{\text{eff}}=67$ sobre 3,000 muestras: $\beta$ se
-mueve con pasos pequeños y depende de toda la imagen. La cadena de $\rho$
-(@fig-rho) mezcla mucho mejor, con una ACF que cae rápidamente.
+**Lectura de las figuras.** Las trazas muestran las 15,000 muestras post
+combinadas de las 4 cadenas (calentamiento descartado). La de $\beta$ (@fig-beta)
+oscila alrededor de 0.549 sin tendencia sostenida ni excursiones iniciales:
+el tránsito desde cada valor inicial desaparece con el calentamiento y las
+cadenas dispersas se mezclan entre sí. Su ACF decae lentamente (≈0.40 en el
+retardo 20 y ≈0.05 en el 50), lo que explica $n_{\text{eff}}=349$ sobre 15,000
+muestras: $\beta$ se mueve con pasos pequeños y depende de toda la imagen. La
+cadena de $\rho$ (@fig-rho) mezcla mucho mejor: su ACF cae a ≈0.5 en el retardo
+1 y desaparece hacia el retardo 45.
 
-| $\rho_0$ | Parámetro | Media | DE | $n_{\text{eff}}$ | EMC | CVMC (%) | IC 95 % | Geweke $z$ | Acept. $\beta$ |
+| $\rho_0$ | Parámetro | Media | DE | $n_{\text{eff}}$ | EMC | CVMC (%) | IC 95 % | Geweke $z$ (peor cad.) | Acept. $\beta$ |
 |--:|:--|--:|--:|--:|--:|--:|:--|--:|--:|
-| 0.05 | $\beta$ | 0.5861 | 0.0113 | 95 | 0.0012 | 0.20 | [0.566, 0.612] | −1.56 | 21.2 % |
-| 0.05 | $\rho$ | 0.0378 | 0.0021 | 355 | 0.0001 | 0.29 | [0.034, 0.042] | −2.57 | |
-| 0.10 | $\beta$ | 0.5482 | 0.0118 | 67 | 0.0014 | 0.26 | [0.528, 0.573] | 3.25 | 25.6 % |
-| 0.10 | $\rho$ | 0.0840 | 0.0032 | 233 | 0.0002 | 0.25 | [0.078, 0.090] | 4.39 | |
-| 0.20 | $\beta$ | 0.5095 | 0.0104 | 54 | 0.0014 | 0.28 | [0.489, 0.530] | −1.71 | 24.9 % |
-| 0.20 | $\rho$ | 0.1803 | 0.0043 | 143 | 0.0004 | 0.20 | [0.172, 0.189] | −1.46 | |
+| 0.05 | $\beta$ | 0.5869 | 0.0137 | 416 | 0.0007 | 0.11 | [0.562, 0.615] | 2.00 | 27.5 % |
+| 0.05 | $\rho$ | 0.0379 | 0.0022 | 1,168 | 0.0001 | 0.17 | [0.034, 0.042] | 1.50 | |
+| 0.10 | $\beta$ | 0.5489 | 0.0113 | 349 | 0.0006 | 0.11 | [0.528, 0.573] | −2.41 | 29.8 % |
+| 0.10 | $\rho$ | 0.0841 | 0.0031 | 1,026 | 0.0001 | 0.12 | [0.078, 0.090] | −3.14 | |
+| 0.20 | $\beta$ | 0.5125 | 0.0098 | 319 | 0.0006 | 0.11 | [0.494, 0.533] | −1.37 | 29.9 % |
+| 0.20 | $\rho$ | 0.1811 | 0.0042 | 1,098 | 0.0001 | 0.07 | [0.173, 0.189] | −1.14 | |
 
-: Diagnóstico de $\beta$ y $\rho$ (3,000 muestras tras el calentamiento). {#tbl-diag}
+: Diagnóstico de $\beta$ y $\rho$ (15,000 muestras combinadas de 4 cadenas tras
+el calentamiento; Geweke = valor de peor cadena). {#tbl-diag}
 
-Todos los CVMC están por debajo del 0.3 %, y las tasas de aceptación de $\beta$
-(21–26 %) están en el rango recomendado. Sin embargo, el estadístico de Geweke
-supera 2 en valor absoluto para $\beta$ y $\rho$ con $\rho_0=0.10$ y para $\rho$
-con $\rho_0=0.05$. Un CVMC pequeño indica que la media de *esta* cadena está bien
-calculada, no que la cadena haya alcanzado la distribución estacionaria. A la
-luz de las trazas, la causa más probable es la combinación de alta
-autocorrelación con la excursión inicial, más que una falta de convergencia
-sostenida. Para respaldarlo se recomienda alargar el calentamiento o correr
-varias cadenas desde valores iniciales distintos y calcular el estadístico de
-Gelman–Rubin; los tests de la sección siguiente cubren esa recomendación en la
-medida en que lo permite una sola cadena.
+Todos los CVMC están por debajo del 0.17 %, las tasas de aceptación de $\beta$
+(27.5–29.9 %) están pegadas al blanco del 30 % y los $n_{\text{eff}}$ de $\beta$
+(319–416) son 3 a 6 veces los de la corrida previa de cadena única. El
+estadístico de Geweke de la **peor** cadena aún supera 2 en valor absoluto para
+$\beta$ y $\rho$ con $\rho_0=0.10$ (−2.41 y −3.14) y queda justo en el borde
+para $\beta$ con $\rho_0=0.05$ (2.00): es el test más exigente y corre por
+cadena, no sobre las muestras combinadas. Un CVMC pequeño indica que la media
+está bien calculada, no que cada cadena haya recorrido toda la posterior; la
+batería de la sección siguiente cuantifica eso con el $\widehat R$ multicaseno
+—la recomendación de "varias cadenas independientes" ya está implementada en
+la corrida documentada—.
 
 ## Tests de convergencia sobre las trazas
 
@@ -736,67 +772,77 @@ qué mide cada uno y por qué se necesitan varios: el criterio del curso
 (CVMC < 5 %) solo garantiza que **la media de esta cadena** está bien
 calculada; no garantiza que la cadena haya recorrido toda la posterior.
 
-- **Split-$\widehat R$ (Gelman–Rubin sobre segmentos).** Se divide la cadena
-  post-calentamiento en 4 segmentos contiguos que se tratan como cadenas
-  independientes, y se compara la varianza **entre** segmentos ($B$) con la
-  varianza **dentro** de cada uno ($W$):
+- **Split-$\widehat R$ (Gelman–Rubin sobre segmentos y cadenas).** Cada una de
+  las 4 cadenas post-calentamiento se parte en 2 segmentos contiguos (8 en
+  total) y se compara la varianza **entre** segmentos ($B$) con la varianza
+  **dentro** de cada uno ($W$):
   $\widehat R=\sqrt{\widehat\sigma^2/W}$ con
-  $\widehat\sigma^2=\frac{n-1}{n}W+\frac{B}{n}$. Si los segmentos exploran la
-  misma región, $\widehat R\approx1$; si hay deriva o la mezcla es lenta, los
-  segmentos difieren y $\widehat R$ sube. Se reporta también el IC superior al
-  97.5 % (`gelman.diag` de `coda`). La versión **por rangos** (Vehtari et al.,
-  2021) transforma la muestra por sus rangos a la escala normal estándar y
-  calcula el $\widehat R$ tanto de la muestra como de su versión "plegada"
-  $|x-\text{mediana}|$; se reporta el máximo de ambos, que es robusto a colas
-  pesadas y asimetrías. Umbral de referencia: $<1.01$.
+  $\widehat\sigma^2=\frac{n-1}{n}W+\frac{B}{n}$. Si las cadenas y segmentos
+  exploran la misma región, $\widehat R\approx1$; si hay deriva o la mezcla es
+  lenta, difieren y $\widehat R$ sube. Se reporta también el IC superior al
+  97.5 % (`gelman.diag` de `coda` sobre el `mcmc.list` de las 4 cadenas). La
+  versión **por rangos** (Vehtari et al., 2021) transforma la muestra por sus
+  rangos a la escala normal estándar y calcula el $\widehat R$ tanto de la
+  muestra como de su versión "plegada" $|x-\text{mediana}|$; se reporta el
+  máximo de ambos, robusto a colas pesadas y asimetrías. Umbral: $<1.01$.
 - **ESS *bulk* y ESS *tail*.** El tamaño efectivo de muestra corrige $B$ por la
-  autocorrelación. El *bulk* (sobre la muestra por rangos) mide la precisión
-  de la media posterior; el *tail* es el mínimo del tamaño efectivo de los
-  indicadores $I(\theta\le q_{0.05})$ e $I(\theta\le q_{0.95})$, es decir, la
-  precisión con que se estiman las **colas** de donde salen los intervalos.
+  autocorrelación; se calcula con la densidad espectral del `mcmc.list` con las
+  4 cadenas (la varianza entre cadenas entra en la estimación). El *bulk* (sobre
+  la muestra por rangos) mide la precisión de la media posterior; el *tail* es
+  el mínimo del tamaño efectivo de los indicadores $I(\theta\le q_{0.05})$ e
+  $I(\theta\le q_{0.95})$, es decir, la precisión con que se estiman las
+  **colas** de donde salen los intervalos.
 - **Heidelberger–Welch (`heidel.diag`).** Dos tests: (a) **estacionariedad**,
   un Cramér–von Mises de la cadena contra su versión truncada (si $p>0.05$ no
   se rechaza que la cadena sea estacionaria); (b) **semi-amplitud**: el error
   de MC de la media debe ser pequeño frente a la DE posterior (menos del 10 %).
+  Corre por cadena y se reporta el **peor caso**.
 - **Raftery–Lewis (`raftery.diag`).** ¿Cuántas iteraciones hacen falta para
   estimar el cuantil 2.5 % con precisión $\pm0.0125$ y probabilidad 0.95? El
-  mínimo teórico (~600) se infla con la autocorrelación: si el número pedido
-  supera las iteraciones disponibles, las colas quedan poco estimadas aunque
-  la media esté bien.
+  mínimo teórico (~600) se infla con la autocorrelación: se calcula por cadena
+  (se reporta la mayor exigencia) y se juzga contra el total de 15,000 muestras
+  combinadas: si lo pedido supera lo disponible, las colas quedan poco estimadas
+  aunque la media esté bien.
 - **Geweke $z$.** Compara la media del primer 10 % con la del último 50 % de la
   cadena; bajo estacionariedad es aproximadamente $\textsf{N}(0,1)$, así que
-  $|z|>1.96$ sugiere deriva.
-- **ACF numérica.** Autocorrelación en retardos fijos (1, 5, 10, 20, 50):
-  resume qué tan redundantes son las muestras.
+  $|z|>1.96$ sugiere deriva. Corre por cadena y se reporta la de peor $|z|$.
+- **ACF numérica.** Autocorrelación sobre las muestras combinadas en retardos
+  fijos (1, 5, 10, 20, 50): resume qué tan redundantes son las muestras.
 
-Como cada escenario tiene **una sola cadena**, los $\widehat R$ se calculan
-entre segmentos de ella: detectan deriva y mezcla lenta *dentro* de la cadena,
-pero no sustituyen a varias cadenas independientes (que siguen siendo la
-validación definitiva; queda declarada como pendiente).
+Con **4 cadenas independientes por escenario**, el $\widehat R$ se calcula ya
+entre cadenas —la validación definitiva que la corrida previa de cadena única
+dejaba declarada como pendiente—; el split por segmentos dentro de cada cadena
+complementa el diagnóstico de mezcla interna.
 
 | $\rho_0$ | Parámetro | $\widehat R$ rangos | $\widehat R$ sup | ESS bulk | ESS tail | Geweke $z$ | HW $p$ estac. | Raftery $N$ | ACF(1) | ACF(20) |
 |--:|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| 0.05 | $\beta$ | 1.02 | 1.10 | 96 | 107 | −1.56 | 0.47 | 9,315 | 0.94 | 0.29 |
-| 0.05 | $\rho$ | 1.01 | 1.05 | 359 | 707 | −2.57 | 0.22 | 797 | 0.50 | 0.09 |
-| 0.10 | $\beta$ | 1.05 | 1.21 | 69 | 167 | 3.25 | 0.07 | 6,349 | 0.96 | 0.42 |
-| 0.10 | $\rho$ | 1.02 | 1.09 | 234 | 538 | 4.39 | 0.31 | 775 | 0.53 | 0.15 |
-| 0.20 | $\beta$ | 1.05 | 1.18 | 54 | 155 | −1.71 | 0.10 | 12,640 | 0.97 | 0.50 |
-| 0.20 | $\rho$ | 1.02 | 1.06 | 144 | 591 | −1.46 | 0.06 | 1,308 | 0.52 | 0.19 |
+| 0.05 | $\beta$ | 1.007 | 1.002 | 419 | 934 | 2.00 | 0.151 | 8,814 | 0.95 | 0.34 |
+| 0.05 | $\rho$ | 1.003 | 1.003 | 1,168 | 3,101 | 1.50 | 0.109 | 1,632 | 0.53 | 0.13 |
+| 0.10 | $\beta$ | 1.015 | 1.003 | 356 | 708 | −2.41 | 0.001 | 12,718 | 0.95 | 0.38 |
+| 0.10 | $\rho$ | 1.007 | 1.000 | 1,027 | 2,546 | −3.14 | 0.0002 | 1,040 | 0.52 | 0.14 |
+| 0.20 | $\beta$ | 1.012 | 1.036 | 318 | 785 | −1.37 | 0.155 | 11,712 | 0.96 | 0.45 |
+| 0.20 | $\rho$ | 1.004 | 1.012 | 1,097 | 3,575 | −1.14 | 0.142 | 893 | 0.49 | 0.14 |
 
-: Tests de convergencia de $\beta$ y $\rho$ (3,000 muestras tras el calentamiento; `convergencia_3.2.csv`). {#tbl-conv}
+: Tests de convergencia de $\beta$ y $\rho$ (15,000 muestras combinadas de 4
+cadenas; Geweke, HW y Raftery reportados de la peor cadena; `convergencia_3.2.csv`).
+{#tbl-conv}
 
 ![Trazas por segmentos y ACF de $\beta$ y $\rho$ con $\rho_0=0.10$.](Code/resultados/convergencia/convergencia_3.2_0.10.png){#fig-conv}
 
-**Lectura.** Los dos parámetros pasan el test de estacionariedad de
-Heidelberger–Welch ($p$ entre 0.06 y 0.47), pero $\beta$ queda por encima del
-umbral $\widehat R<1.01$ en los tres escenarios (1.02–1.05) y Raftery–Lewis
-pide entre 6,300 y 12,600 iteraciones para su cuantil 2.5 %, frente a las
-3,000 disponibles: la traza de $\beta$ no termina de estabilizarse entre
-segmentos y su cola se estima con poca precisión. $\rho$ queda en el límite
-(1.01–1.02 y Raftery cumplido). Esto refuerza —y cuantifica— la lectura
-anterior: la mezcla lenta de $\beta$ es real, no un artefacto del CVMC, y el
-respaldo definitivo exigiría varias cadenas independientes; con los recursos
-del caso, el $\widehat R$ por segmentos marca la misma alerta.
+**Lectura.** El $\widehat R$ por rangos queda en 1.003–1.015: cuatro de las seis
+combinaciones pasan el umbral 1.01 y dos no, ambas de $\beta$ (1.015 a 0.10 y
+1.012 a 0.20); el $\widehat R$ suplementario peor es 1.036 ($\beta$ a 0.20).
+Geweke en la peor cadena falla en tres combinaciones (−2.41 y −3.14 en
+$\rho_0=0.10$, +2.00 en el borde para $\beta$ a 0.05) y
+Heidelberger–Welch marca no estacionariedad solo en 0.10 ($p\le0.001$); el
+resto pasa. Raftery–Lewis ahora **cumple en las seis** ($N_{\text{req}}$ de 893
+a 12,718 frente a 15,000 disponibles), con ESS bulk de 318–419 para $\beta$ y
+1,027–1,168 para $\rho$, y CVMC por debajo del 0.17 %. En conjunto: las medias
+y los IC están estables (CVMC, ESS de $\rho$, Raftery), pero la mezcla fina de
+$\beta$ sigue siendo lenta —dos escenarios rozan el umbral del $\widehat R$— y
+la peor cadena del escenario con más ruido conserva residuos de
+no estacionariedad. La recomendación de "varias cadenas independientes" está
+ya implementada; lo que queda por alargar es la longitud de cada cadena.
 
 ## Probabilidades posteriores de contrastes
 
@@ -833,9 +879,9 @@ están almacenados como momentos; queda como extensión futura.
 
 | $\rho_0$ | Píxeles volteados | Volteos implícitos en $\hat\rho$ | Contaminada (% correctos) | Restaurada (% correctos) | Homogéneas | Bordes | MSE | SNR (dB) |
 |--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| 0.05 | 818 (4.99 %) | ≈ 620 | 95.01 | 99.43 | 99.77 | 96.00 | 0.0062 | 20.36 |
-| 0.10 | 1,674 (10.22 %) | ≈ 1,376 | 89.78 | 98.77 | 99.70 | 89.36 | 0.0111 | 17.81 |
-| 0.20 | 3,336 (20.36 %) | ≈ 2,954 | 79.64 | 97.79 | 99.36 | 81.98 | 0.0188 | 15.53 |
+| 0.05 | 818 (4.99 %) | ≈ 620 | 95.01 | 99.43 | 99.77 | 96.00 | 0.0061 | 20.39 |
+| 0.10 | 1,674 (10.22 %) | ≈ 1,377 | 89.78 | 98.75 | 99.69 | 89.30 | 0.0110 | 17.83 |
+| 0.20 | 3,336 (20.36 %) | ≈ 2,967 | 79.64 | 97.87 | 99.40 | 82.38 | 0.0183 | 15.63 |
 
 : Calidad de la restauración por nivel de contaminación. La SNR de la imagen contaminada es 11.28, 8.17 y 5.17 dB, respectivamente. {#tbl-res}
 
@@ -844,8 +890,8 @@ están almacenados como momentos; queda como extensión futura.
 ![Comparación de los tres niveles de ruido.](Code/resultados/3.2/comparacion_ruidos.png){#fig-comp}
 
 **Calidad de la restauración.** En los tres niveles, la proporción de errores se
-reduce en torno al 88–89 %: de 5.0 % a 0.6 %, de 10.2 % a 1.2 % y de 20.4 % a
-2.2 %. Las regiones homogéneas se recuperan casi perfectamente (> 99.3 %) en
+reduce en torno al 88–90 %: de 5.0 % a 0.6 %, de 10.2 % a 1.2 % y de 20.4 % a
+2.1 %. Las regiones homogéneas se recuperan casi perfectamente (> 99.3 %) en
 todos los casos. Los bordes concentran los errores y son los más sensibles al
 ruido: su precisión baja de 96 % a 82 % entre $\rho_0=0.05$ y $\rho_0=0.20$,
 mientras que en las regiones homogéneas solo baja de 99.8 % a 99.4 %. El mapa de
@@ -855,8 +901,8 @@ la silueta y en detalles finos como las patas.
 **Incertidumbre de la clasificación MAP.** El MAP asigna cada píxel por
 $\hat\pi_i\ge 0.5$ y no distingue entre un píxel decidido (0.99) y uno
 dudoso (0.51). Cuantificando la ambigüedad ($\hat\pi_i\in[0.4,0.6]$): solo el
-0.7–1.4 % de los píxeles es ambiguo, pero **concentra el 22–28 % de los
-errores** del MAP; la precisión en los píxeles ambiguos es 54–82 %, frente a
+0.6–1.4 % de los píxeles es ambiguo, pero **concentra el 22–32 % de los
+errores** del MAP; la precisión en los píxeles ambiguos es 46–78 %, frente a
 más del 98 % en el resto. El mapa de $\hat\pi_i$ (@fig-panel) funciona por
 tanto como mapa de fiabilidad de la clasificación: los errores del MAP ocurren
 casi exclusivamente donde $\hat\pi_i\approx\frac12$.
@@ -878,7 +924,7 @@ contaminados son indistinguibles de estructura real (por ejemplo, dos píxeles
 vecinos volteados a la vez, o un píxel volteado adyacente a un borde). El modelo
 los incorpora a $\boldsymbol{x}$ en lugar de atribuirlos al ruido, con lo que
 $d_y(\boldsymbol{x})$ es menor que el número real de volteos: con $\rho_0=0.10$,
-unos 1,376 frente a 1,674. A esto puede sumarse el sesgo del intercambio con $K$
+unos 1,377 frente a 1,674. A esto puede sumarse el sesgo del intercambio con $K$
 finito. Es una limitación del modelo (la previa de Ising de primer orden no
 distingue grupos pequeños de ruido de detalles reales), no un error de
 implementación.
@@ -886,12 +932,19 @@ implementación.
 # Limitaciones y recomendaciones
 
 1. **Aproximación del intercambio.** Con $K=25$ el algoritmo no es exacto.
-   Comparar con $K=50$ o $K=100$ cuantificaría el sesgo en $\beta$.
-2. **Mezcla lenta de $\beta$.** $n_{\text{eff}}$ entre 54 y 95, $\widehat R$ por
-   segmentos entre 1.02 y 1.05 y Raftery–Lewis por encima de las iteraciones
-   disponibles (sección de tests de convergencia). Varias cadenas
-   independientes y el $\widehat R$ de Gelman–Rubin multicaso darían el
-   respaldo definitivo.
+   La comparación con $K=50$ **ya se corrió** (`3.2_k50.R`, $\rho_0=0.10$):
+   $\beta$ baja un 3.64 % (0.5489 → 0.5289) y el MSE sube un 15 %, con la
+   precisión MAP prácticamente igual (98.75 % → 98.55 %). El sesgo de $K$ es
+   real, cuantificado y afecta al valor absoluto de $\beta$, no a las
+   conclusiones (`k50_comparacion.csv`).
+2. **Mezcla lenta de $\beta$.** Con cuatro cadenas ya se calcula el
+   $\widehat R$ multicaseno: por rangos queda en 1.003–1.015 (dos de seis
+   combinaciones por encima del 1.01 ideal) y el ESS bulk de $\beta$ es
+   318–419 de 15,000; Raftery–Lewis ya cumple con la longitud actual, pero la
+   peor cadena de $\rho_0=0.10$ conserva residuos de no estacionariedad
+   (Geweke −2.41/−3.14, HW $p\le0.001$). Las medias y los IC están estables
+   (CVMC < 0.17 %); lo que falta es alargar cada cadena (sección de tests de
+   convergencia).
 3. **Costo.** El paso de $\beta$ domina el costo ($K$ barridos por iteración) y
    la mezcla del Gibbs de un sitio empeora con el tamaño de la imagen cerca de
    $\beta_c$. Para imágenes grandes serían preferibles algoritmos de clústeres
@@ -904,44 +957,55 @@ implementación.
 # Tests que no pasan y cosas a mejorar
 
 Resumen ejecutivo de la batería (`convergencia_3.2.csv`, 6 combinaciones
-parámetro × escenario, 3,000 muestras por cadena; umbrales: $\widehat R<1.01$,
-$|z|<1.96$ en Geweke, Raftery–Lewis con $N_{\text{req}}\le3{,}000$,
-Heidelberger–Welch $p>0.05$):
+parámetro × escenario, 15,000 muestras combinadas de 4 cadenas; umbrales:
+$\widehat R<1.01$, $|z|<1.96$ en Geweke, Raftery–Lewis con
+$N_{\text{req}}\le15{,}000$, Heidelberger–Welch $p>0.05$):
 
 | Test | Resultado | Detalle |
 |:--|:--|:--|
-| $\widehat R$ por segmentos (split-R̂) | **No pasa en las 6 combinaciones** | $\beta$: 1.020–1.051 (máx. por segmentos 1.207); $\rho$: 1.012–1.023. Ninguna queda por debajo del 1.01 ideal |
-| Geweke (primera vs. segunda mitad) | **No pasa en 3 de 6** | $\beta$ a 0.10 ($z=3.25$); $\rho$ a 0.10 ($z=4.39$) y a 0.05 ($z=-2.57$). Indicios de no estacionariedad temprana |
-| Raftery–Lewis (longitud para colas 2.5 %/97.5 %) | **No pasa para $\beta$** en ningún escenario | $N_{\text{req}}$ = 6,349 / 9,315 / 12,640 frente a 3,000 muestras disponibles (para $\rho$: 775–1,308, sí pasa) |
-| Efectivos (ESS/$n_{\text{eff}}$) | **Muy bajo para $\beta$** | sólo 54–95 efectivos de 3,000 (1.8–3.2 %); $\rho$: 143–355. ACF$_1$ de $\beta$ hasta 0.965 |
-| Heidelberger–Welch (media) | Pasa | Las 6 medias pasan el test de estacionariedad y el intervalo |
-| ESS / Geweke / Raftery multicaseno, $\widehat R$ de Gelman–Rubin con varias cadenas | **No aplicable** | Cadena única: el multicaseno sigue pendiente |
+| $\widehat R$ por rangos (multicaseno) | **No pasa en 2 de 6** | $\beta$: 1.015 (0.10) y 1.012 (0.20); el resto 1.003–1.007. $\widehat R$ suplementario peor: 1.036 ($\beta$ a 0.20) |
+| Geweke (peor cadena) | **No pasa en 3 de 6** | $\rho_0=0.10$: $\rho$ ($z=-3.14$) y $\beta$ ($z=-2.41$); $\beta$ a 0.05 en el borde ($z=2.00$). El resto $|z|\le1.50$ |
+| Raftery–Lewis (longitud para colas 2.5 %/97.5 %) | **Pasa en las 6** | $N_{\text{req}}$ de 893 a 12,718 frente a 15,000 disponibles (antes fallaba para $\beta$ con sólo 3,000) |
+| Efectivos (ESS bulk/tail) | **Bajos para $\beta$** | bulk 318–419 y tail 785–934 de 15,000 (2–6 %); $\rho$: 1,027–1,168 bulk. ACF$_1$ de $\beta$ hasta 0.96 |
+| Heidelberger–Welch (estacionariedad) | **No pasa en 2 de 6** | $\rho_0=0.10$: $p=0.001$ ($\beta$) y $p=0.0002$ ($\rho$) en la peor cadena; el resto $p\ge0.10$ |
+| Heidelberger–Welch (media) | Pasa | Las 6 medias pasan el test de media e intervalo |
+| CVMC | Pasa | Todas las combinaciones por debajo del 0.17 % |
 | Log-verosimilitud marginal, DIC, WAIC, ppp | **No aplica** | $Z(\beta)$ no se conoce (doble intractabilidad); ver «Lo que no aplica al Ising» en probabilidades de contrastes |
 
 **Qué tener en cuenta / qué mejorar:**
 
-1. **La cadena de $\beta$ es el eslabón débil.** Con 3,000 muestras no se
-   alcanzan las colas (Raftery pide hasta 4× más) y la mediana $\hat\beta$,
-   aunque estable, se apoya en pocos efectivos. **Mejora:** alargar la cadena
-   de $\beta$ (o las tres) al menos 4–5×, o mantener las dos cadenas
-   independientes en paralelo que ya existen y calcularles $\widehat R$.
-2. **Los fallos de Geweke en los dos primeros tercios de las pruebas de
-   0.10 sugieren residuos de no estacionariedad** (quemado insuficiente).
-   **Mejora:** descartar una fracción mayor de quemado antes de los tests.
-3. **$K=25$ deja la cadena de $\beta$ aproximada.** **Mejora:** comparar con
-   $K=50$ y $K=100$ para cuantificar el sesgo de la aproximación de
-   intercambio.
-4. **Aceptación de $\beta$ entre 21 % y 26 %** (por debajo del 30 %
-   objetivo de la adaptación). **Mejora:** reajustar $\delta$ en la etapa de
-   calentamiento para que la tasa final se acerque al 30 %.
-5. **Sensibilidad de previas no corrida para este modelo** (`sensibilidad.R`
-   cubre sólo el 3.3). **Mejora:** repetir el experimento con
-   $\beta\sim\textsf{G}(2,4)$ y $\rho\sim\textsf{G}(2,10)$ debilitadas e
-   informativas.
-6. **Los píxeles ambiguos siguen siendo ambiguos** ($\pi_i\in[0.4,0.6]$ en el
-   69–71 % de los píxeles a 0.05 y 0.10): es informativo, pero **mejora**
-   posible: una previa $\beta$ con más masa cerca de $\beta_c$ (o más
-   iteraciones) daría $\pi_i$ más alejados de 0.5.
+1. **La mezcla fina de $\beta$ sigue siendo el eslabón débil.** Con cuatro
+   cadenas ya se descarta el artefacto de cadena única (las medias y los IC son
+   estables: CVMC < 0.17 %), pero el ESS bulk de $\beta$ (318–419) y dos
+   $\widehat R$ por rangos por encima de 1.01 indican que las colas finas se
+   beneficiarían de cadenas más largas. **Mejora:** alargar $B$ (p. ej.
+   10,000 iteraciones) manteniendo el calentamiento proporcional.
+2. **Los fallos de Geweke y de estacionariedad de HW se concentran en la peor
+   cadena del escenario con más ruido** ($\rho_0=0.10$): residuos de
+   no estacionariedad temprana en esa cadena. **Mejora:** quemado algo mayor
+   (1,500–2,000 por cadena) o descartar la cadena con el transitorio más
+   largo.
+3. **$K=25$ deja la cadena de $\beta$ aproximada — ya cuantificado.** Con
+   $K=50$ ($\rho_0=0.10$) $\beta$ baja un 3.64 % (0.5489 → 0.5289) y el MSE
+   sube un 15 %; las conclusiones no cambian. **Hecho:** `3.2_k50.R`,
+   `k50_comparacion.csv` (ver Limitaciones, ítem 1).
+4. **Aceptación de $\beta$ — ya resuelta.** La adaptación en el calentamiento
+   (blanco 30 %, banda 26–34 %) deja las tasas en 27.5–29.9 % en los tres
+   escenarios (antes: 21–26 %). **Hecho** en la corrida documentada.
+5. **Sensibilidad de previas — ya corrida** (`sensibilidad_ising.R`, 5
+   variantes: base, débil, informativa, Jeffreys, info-unitaria, con la misma
+   semilla de ruido). Los resultados están en «Sensibilidad a la previa»
+   (sección 5.3): ninguna conclusión cambia. **Pendiente menor:** la
+   sensibilidad de $\rho$ con previas más fuertes (hoy sólo se debilita la de
+   $\beta$).
+6. **Los píxeles ambiguos siguen siendo ambiguos, pero ya se cuantificó
+   dónde.** Con $\hat\pi_i\in[0.4,0.6]$ el 0.6–1.4 % de los píxeles concentra
+   el 22–32 % de los errores del MAP (precisión 46–78 % frente a > 98 % en el
+   resto): la ambigüedad es informativa, no un defecto del MAP. **Mejora
+   posible:** más muestras acercan $\hat\pi_i$ a sus valores verdaderos, pero
+   la fracción de píxeles estructuralmente indistinguibles del ruido no se
+   elimina con iteraciones — es una limitación del modelo (ítem 4 de
+   Limitaciones).
 
 # Referencias
 

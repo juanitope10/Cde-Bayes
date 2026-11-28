@@ -1,0 +1,227 @@
+Rutas configuradas (Linux)
+  dir_raiz: /home/sosacamargo/Desktop/Cde bayes/fuentes
+  dir_img:  /home/sosacamargo/Desktop/Cde bayes/fuentes/imagenes
+  dir_out:  /home/sosacamargo/Desktop/Cde bayes/fuentes/Code/resultados
+Imágenes en: /home/sosacamargo/Desktop/Cde bayes/fuentes/imagenes 
+Resultados en: /home/sosacamargo/Desktop/Cde bayes/fuentes/Code/resultados/3.2 
+CDE_SOLO_FUNCIONES=TRUE: se cargan las funciones de 3.2.R sin ejecutar.
+
+===== variante 1/5: base (Gamma(2.0, 4.0), Beta(1.0, 1.0)) =====
+
+================ rho_0 = 0.10 ================
+Píxeles invertidos: 1689 (10.31%)
+10% completado...
+   iter 400 | beta = 0.5558 | rho = 0.0928 | S/aristas = 0.8818 | acept(beta) = 29.5% | delta = 0.0200 | 60s
+20% completado...
+   iter 800 | beta = 0.5538 | rho = 0.0870 | S/aristas = 0.8699 | acept(beta) = 27.5% | delta = 0.0151 | 118s
+30% completado...
+   iter 1200 | beta = 0.5516 | rho = 0.0858 | S/aristas = 0.8644 | acept(beta) = 28.2% | delta = 0.0179 | 265s
+40% completado...
+   iter 1600 | beta = 0.5525 | rho = 0.0835 | S/aristas = 0.8690 | acept(beta) = 28.8% | delta = 0.0179 | 337s
+50% completado...
+   iter 2000 | beta = 0.5657 | rho = 0.0926 | S/aristas = 0.8863 | acept(beta) = 29.3% | delta = 0.0179 | 386s
+60% completado...
+   iter 2400 | beta = 0.5482 | rho = 0.0852 | S/aristas = 0.8583 | acept(beta) = 29.5% | delta = 0.0179 | 457s
+70% completado...
+   iter 2800 | beta = 0.5477 | rho = 0.0869 | S/aristas = 0.8749 | acept(beta) = 29.4% | delta = 0.0179 | 528s
+80% completado...
+   iter 3200 | beta = 0.5476 | rho = 0.0866 | S/aristas = 0.8733 | acept(beta) = 29.0% | delta = 0.0179 | 579s
+90% completado...
+   iter 3600 | beta = 0.5444 | rho = 0.0846 | S/aristas = 0.8640 | acept(beta) = 28.7% | delta = 0.0179 | 629s
+100% completado...
+   iter 4000 | beta = 0.5376 | rho = 0.0871 | S/aristas = 0.8634 | acept(beta) = 28.8% | delta = 0.0179 | 686s
+1 cadenas x 4000 iteraciones (burn 1000): 3000 muestras post combinadas
+
+--- Resumen posterior (post burn-in, cadenas combinadas) ---
+      Media     DE    EMC    n_eff CVMC(%) IC95_inf IC95_sup Geweke_z
+beta 0.5513 0.0119 0.0014  72.3454  0.2538   0.5295   0.5769  -2.2409
+rho  0.0861 0.0031 0.0002 198.3441  0.2532   0.0801   0.0923  -2.6024
+Tasa de aceptación de beta (post burn-in): 29.0% | delta final por cadena: 0.0179
+
+--- Diagnóstico de pi_i (cadenas de píxeles adelgazadas) ---
+n_eff de pi_i (promedio entre cadenas): min = 48 | mediana = 300
+CVMC de pi_i (%): mediana = 8.100 | media = 8.220 | max = 20.221
+Píxeles correctos: imagen contaminada = 89.69% | restaurada (MAP) = 98.91%
+  en regiones homogéneas = 99.71% | en bordes = 90.85% (bordes = 9.0% de los píxeles)
+rho_0 real = 0.100 | IC95% posterior de rho = [0.0801, 0.0923]
+MSE = 0.00960 | SNR = 18.44 dB | PSNR = 20.18 dB
+   (imagen contaminada: MSE = 0.10309 | SNR = 8.13 dB)
+
+===== variante 2/5: debil (Gamma(1.0, 2.0), Beta(1.0, 1.0)) =====
+
+================ rho_0 = 0.10 ================
+Píxeles invertidos: 1689 (10.31%)
+10% completado...
+   iter 400 | beta = 0.5558 | rho = 0.0928 | S/aristas = 0.8818 | acept(beta) = 29.5% | delta = 0.0200 | 67s
+20% completado...
+   iter 800 | beta = 0.5538 | rho = 0.0870 | S/aristas = 0.8699 | acept(beta) = 27.5% | delta = 0.0151 | 130s
+30% completado...
+   iter 1200 | beta = 0.5516 | rho = 0.0858 | S/aristas = 0.8644 | acept(beta) = 28.2% | delta = 0.0179 | 179s
+40% completado...
+   iter 1600 | beta = 0.5525 | rho = 0.0835 | S/aristas = 0.8690 | acept(beta) = 28.8% | delta = 0.0179 | 224s
+50% completado...
+   iter 2000 | beta = 0.5657 | rho = 0.0926 | S/aristas = 0.8863 | acept(beta) = 29.3% | delta = 0.0179 | 271s
+60% completado...
+   iter 2400 | beta = 0.5482 | rho = 0.0852 | S/aristas = 0.8583 | acept(beta) = 29.5% | delta = 0.0179 | 322s
+70% completado...
+   iter 2800 | beta = 0.5461 | rho = 0.0864 | S/aristas = 0.8730 | acept(beta) = 29.5% | delta = 0.0179 | 391s
+80% completado...
+   iter 3200 | beta = 0.5476 | rho = 0.0866 | S/aristas = 0.8733 | acept(beta) = 29.1% | delta = 0.0179 | 475s
+90% completado...
+   iter 3600 | beta = 0.5326 | rho = 0.0832 | S/aristas = 0.8586 | acept(beta) = 28.8% | delta = 0.0179 | 540s
+100% completado...
+   iter 4000 | beta = 0.5376 | rho = 0.0871 | S/aristas = 0.8634 | acept(beta) = 28.9% | delta = 0.0179 | 605s
+1 cadenas x 4000 iteraciones (burn 1000): 3000 muestras post combinadas
+
+--- Resumen posterior (post burn-in, cadenas combinadas) ---
+      Media     DE    EMC    n_eff CVMC(%) IC95_inf IC95_sup Geweke_z
+beta 0.5507 0.0119 0.0014  72.6620  0.2543   0.5294   0.5767  -1.8813
+rho  0.0860 0.0031 0.0002 187.9536  0.2614   0.0800   0.0922  -2.1466
+Tasa de aceptación de beta (post burn-in): 29.1% | delta final por cadena: 0.0179
+
+--- Diagnóstico de pi_i (cadenas de píxeles adelgazadas) ---
+n_eff de pi_i (promedio entre cadenas): min = 48 | mediana = 300
+CVMC de pi_i (%): mediana = 8.100 | media = 8.219 | max = 20.219
+Píxeles correctos: imagen contaminada = 89.69% | restaurada (MAP) = 98.91%
+  en regiones homogéneas = 99.71% | en bordes = 90.85% (bordes = 9.0% de los píxeles)
+rho_0 real = 0.100 | IC95% posterior de rho = [0.0800, 0.0922]
+MSE = 0.00964 | SNR = 18.42 dB | PSNR = 20.16 dB
+   (imagen contaminada: MSE = 0.10309 | SNR = 8.13 dB)
+
+===== variante 3/5: informativa (Gamma(4.0, 8.0), Beta(2.0, 4.0)) =====
+
+================ rho_0 = 0.10 ================
+Píxeles invertidos: 1689 (10.31%)
+10% completado...
+   iter 400 | beta = 0.5558 | rho = 0.0929 | S/aristas = 0.8819 | acept(beta) = 29.5% | delta = 0.0200 | 68s
+20% completado...
+   iter 800 | beta = 0.5538 | rho = 0.0871 | S/aristas = 0.8699 | acept(beta) = 27.5% | delta = 0.0151 | 127s
+30% completado...
+   iter 1200 | beta = 0.5516 | rho = 0.0858 | S/aristas = 0.8644 | acept(beta) = 28.2% | delta = 0.0179 | 178s
+40% completado...
+   iter 1600 | beta = 0.5525 | rho = 0.0835 | S/aristas = 0.8690 | acept(beta) = 28.8% | delta = 0.0179 | 254s
+50% completado...
+   iter 2000 | beta = 0.5657 | rho = 0.0926 | S/aristas = 0.8863 | acept(beta) = 29.3% | delta = 0.0179 | 338s
+60% completado...
+   iter 2400 | beta = 0.5482 | rho = 0.0853 | S/aristas = 0.8583 | acept(beta) = 29.5% | delta = 0.0179 | 437s
+70% completado...
+   iter 2800 | beta = 0.5477 | rho = 0.0870 | S/aristas = 0.8747 | acept(beta) = 29.4% | delta = 0.0179 | 539s
+80% completado...
+   iter 3200 | beta = 0.5476 | rho = 0.0867 | S/aristas = 0.8735 | acept(beta) = 29.0% | delta = 0.0179 | 628s
+90% completado...
+   iter 3600 | beta = 0.5455 | rho = 0.0848 | S/aristas = 0.8645 | acept(beta) = 28.7% | delta = 0.0179 | 724s
+100% completado...
+   iter 4000 | beta = 0.5376 | rho = 0.0872 | S/aristas = 0.8634 | acept(beta) = 28.8% | delta = 0.0179 | 816s
+1 cadenas x 4000 iteraciones (burn 1000): 3000 muestras post combinadas
+
+--- Resumen posterior (post burn-in, cadenas combinadas) ---
+      Media     DE    EMC    n_eff CVMC(%) IC95_inf IC95_sup Geweke_z
+beta 0.5516 0.0119 0.0014  72.7778  0.2520   0.5295   0.5769  -2.4227
+rho  0.0862 0.0031 0.0002 199.2655  0.2515   0.0802   0.0923  -2.7990
+Tasa de aceptación de beta (post burn-in): 29.0% | delta final por cadena: 0.0179
+
+--- Diagnóstico de pi_i (cadenas de píxeles adelgazadas) ---
+n_eff de pi_i (promedio entre cadenas): min = 48 | mediana = 300
+CVMC de pi_i (%): mediana = 8.101 | media = 8.220 | max = 20.222
+Píxeles correctos: imagen contaminada = 89.69% | restaurada (MAP) = 98.93%
+  en regiones homogéneas = 99.72% | en bordes = 90.85% (bordes = 9.0% de los píxeles)
+rho_0 real = 0.100 | IC95% posterior de rho = [0.0802, 0.0923]
+MSE = 0.00958 | SNR = 18.45 dB | PSNR = 20.19 dB
+   (imagen contaminada: MSE = 0.10309 | SNR = 8.13 dB)
+
+===== variante 4/5: jeffreys (Gamma(0.5, 1.0), Beta(0.5, 0.5)) =====
+
+================ rho_0 = 0.10 ================
+Píxeles invertidos: 1689 (10.31%)
+10% completado...
+   iter 400 | beta = 0.5558 | rho = 0.0928 | S/aristas = 0.8818 | acept(beta) = 29.5% | delta = 0.0200 | 54s
+20% completado...
+   iter 800 | beta = 0.5538 | rho = 0.0870 | S/aristas = 0.8699 | acept(beta) = 27.5% | delta = 0.0151 | 134s
+30% completado...
+   iter 1200 | beta = 0.5516 | rho = 0.0858 | S/aristas = 0.8644 | acept(beta) = 28.2% | delta = 0.0179 | 193s
+40% completado...
+   iter 1600 | beta = 0.5525 | rho = 0.0835 | S/aristas = 0.8690 | acept(beta) = 29.0% | delta = 0.0179 | 242s
+50% completado...
+   iter 2000 | beta = 0.5657 | rho = 0.0925 | S/aristas = 0.8863 | acept(beta) = 29.4% | delta = 0.0179 | 292s
+60% completado...
+   iter 2400 | beta = 0.5482 | rho = 0.0852 | S/aristas = 0.8583 | acept(beta) = 29.6% | delta = 0.0179 | 365s
+70% completado...
+   iter 2800 | beta = 0.5461 | rho = 0.0864 | S/aristas = 0.8730 | acept(beta) = 29.6% | delta = 0.0179 | 415s
+80% completado...
+   iter 3200 | beta = 0.5477 | rho = 0.0866 | S/aristas = 0.8735 | acept(beta) = 29.2% | delta = 0.0179 | 464s
+90% completado...
+   iter 3600 | beta = 0.5429 | rho = 0.0844 | S/aristas = 0.8634 | acept(beta) = 28.9% | delta = 0.0179 | 512s
+100% completado...
+   iter 4000 | beta = 0.5294 | rho = 0.0860 | S/aristas = 0.8596 | acept(beta) = 28.9% | delta = 0.0179 | 573s
+1 cadenas x 4000 iteraciones (burn 1000): 3000 muestras post combinadas
+
+--- Resumen posterior (post burn-in, cadenas combinadas) ---
+      Media     DE    EMC    n_eff CVMC(%) IC95_inf IC95_sup Geweke_z
+beta 0.5510 0.0118 0.0014  75.4452  0.2456   0.5289   0.5767  -1.9382
+rho  0.0861 0.0031 0.0002 219.0233  0.2395   0.0801   0.0921  -2.5626
+Tasa de aceptación de beta (post burn-in): 29.2% | delta final por cadena: 0.0179
+
+--- Diagnóstico de pi_i (cadenas de píxeles adelgazadas) ---
+n_eff de pi_i (promedio entre cadenas): min = 48 | mediana = 300
+CVMC de pi_i (%): mediana = 8.100 | media = 8.218 | max = 20.219
+Píxeles correctos: imagen contaminada = 89.69% | restaurada (MAP) = 98.92%
+  en regiones homogéneas = 99.72% | en bordes = 90.85% (bordes = 9.0% de los píxeles)
+rho_0 real = 0.100 | IC95% posterior de rho = [0.0801, 0.0921]
+MSE = 0.00963 | SNR = 18.43 dB | PSNR = 20.17 dB
+   (imagen contaminada: MSE = 0.10309 | SNR = 8.13 dB)
+
+===== variante 5/5: unit_info (Gamma(1.5, 3.0), Beta(1.5, 1.5)) =====
+
+================ rho_0 = 0.10 ================
+Píxeles invertidos: 1689 (10.31%)
+10% completado...
+   iter 400 | beta = 0.5558 | rho = 0.0929 | S/aristas = 0.8819 | acept(beta) = 29.5% | delta = 0.0200 | 50s
+20% completado...
+   iter 800 | beta = 0.5493 | rho = 0.0862 | S/aristas = 0.8666 | acept(beta) = 27.4% | delta = 0.0136 | 100s
+30% completado...
+   iter 1200 | beta = 0.5575 | rho = 0.0864 | S/aristas = 0.8672 | acept(beta) = 28.4% | delta = 0.0185 | 163s
+40% completado...
+   iter 1600 | beta = 0.5499 | rho = 0.0833 | S/aristas = 0.8678 | acept(beta) = 28.7% | delta = 0.0185 | 220s
+50% completado...
+   iter 2000 | beta = 0.5543 | rho = 0.0904 | S/aristas = 0.8791 | acept(beta) = 28.9% | delta = 0.0185 | 291s
+60% completado...
+   iter 2400 | beta = 0.5484 | rho = 0.0852 | S/aristas = 0.8583 | acept(beta) = 29.0% | delta = 0.0185 | 354s
+70% completado...
+   iter 2800 | beta = 0.5428 | rho = 0.0863 | S/aristas = 0.8726 | acept(beta) = 29.1% | delta = 0.0185 | 413s
+80% completado...
+   iter 3200 | beta = 0.5402 | rho = 0.0855 | S/aristas = 0.8698 | acept(beta) = 28.5% | delta = 0.0185 | 498s
+90% completado...
+   iter 3600 | beta = 0.5439 | rho = 0.0846 | S/aristas = 0.8639 | acept(beta) = 28.0% | delta = 0.0185 | 559s
+100% completado...
+   iter 4000 | beta = 0.5327 | rho = 0.0865 | S/aristas = 0.8615 | acept(beta) = 28.0% | delta = 0.0185 | 634s
+1 cadenas x 4000 iteraciones (burn 1000): 3000 muestras post combinadas
+
+--- Resumen posterior (post burn-in, cadenas combinadas) ---
+      Media     DE    EMC    n_eff CVMC(%) IC95_inf IC95_sup Geweke_z
+beta 0.5514 0.0109 0.0012  82.7262  0.2177   0.5326   0.5753  -0.5484
+rho  0.0862 0.0030 0.0002 293.8253  0.2003   0.0806   0.0921  -0.7253
+Tasa de aceptación de beta (post burn-in): 27.8% | delta final por cadena: 0.0185
+
+--- Diagnóstico de pi_i (cadenas de píxeles adelgazadas) ---
+n_eff de pi_i (promedio entre cadenas): min = 48 | mediana = 300
+CVMC de pi_i (%): mediana = 8.101 | media = 8.220 | max = 20.222
+Píxeles correctos: imagen contaminada = 89.69% | restaurada (MAP) = 98.92%
+  en regiones homogéneas = 99.72% | en bordes = 90.85% (bordes = 9.0% de los píxeles)
+rho_0 real = 0.100 | IC95% posterior de rho = [0.0806, 0.0921]
+MSE = 0.00958 | SNR = 18.44 dB | PSNR = 20.18 dB
+   (imagen contaminada: MSE = 0.10309 | SNR = 8.13 dB)
+null device 
+          1 
+
+================ SENSIBILIDAD DE PREVIAS (Ising, rho_0 = 0.10) ================
+       prior beta_media beta_ICinf beta_ICsup rho_media      mse precision_MAP
+        base     0.5513     0.5295     0.5769   0.08614 0.009603        0.9891
+       debil     0.5507     0.5294     0.5767   0.08605 0.009643        0.9891
+ informativa     0.5516     0.5295     0.5769   0.08623 0.009579        0.9893
+    jeffreys     0.5510     0.5289     0.5767   0.08606 0.009626        0.9892
+   unit_info     0.5514     0.5326     0.5753   0.08621 0.009584        0.9892
+
+CSV: /home/sosacamargo/Desktop/Cde bayes/fuentes/Code/resultados/sensibilidad/sensibilidad_ising.csv 
+RDS y figura en la misma carpeta
+Error: unexpected symbol in "", "rho_media"
+Execution halted

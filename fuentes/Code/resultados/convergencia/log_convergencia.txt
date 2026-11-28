@@ -1,0 +1,196 @@
+Rutas configuradas (Linux)
+  dir_raiz: /home/sosacamargo/Desktop/Cde bayes/fuentes
+  dir_img:  /home/sosacamargo/Desktop/Cde bayes/fuentes/imagenes
+  dir_out:  /home/sosacamargo/Desktop/Cde bayes/fuentes/Code/resultados
+Resultados de convergencia en: /home/sosacamargo/Desktop/Cde bayes/fuentes/Code/resultados/convergencia 
+
+----- 3.2 Ising -----
+
+==== 3.2 ====
+ escenario parametro n_eff Rhat_rank Rhat_split Rhat_sup Geweke_z
+  rho_0.10      beta   349      1.01       1.02     1.00    -2.41
+  rho_0.10       rho  1026      1.01       1.01     1.00    -3.14
+  rho_0.05      beta   416      1.01       1.01     1.00     2.00
+  rho_0.05       rho  1168      1.00       1.00     1.00     1.50
+  rho_0.20      beta   319      1.01       1.01     1.04    -1.37
+  rho_0.20       rho  1098      1.00       1.00     1.01    -1.14
+ HW_p_estacionariedad Raftery_ok
+             0.001139       TRUE
+             0.000183       TRUE
+             0.151141       TRUE
+             0.108830       TRUE
+             0.155395       TRUE
+             0.142090       TRUE
+
+----- 3.3 GMRF grises -----
+
+==== 3.3 ====
+   escenario parametro   n_eff Rhat_rank Rhat_split Rhat_sup Geweke_z
+ sigma0_0.10        mu 22010.0      1.00       1.00     1.00   0.4394
+ sigma0_0.10       tau  2241.2      1.00       1.00     1.00   0.9366
+ sigma0_0.10    lambda   245.1      1.00       1.00     1.02   0.8546
+ sigma0_0.10      sig2   246.5      1.00       1.00     1.02   0.8644
+ sigma0_0.05        mu 22000.0      1.00       1.00     1.00  -1.9528
+ sigma0_0.05       tau  2271.7      1.00       1.00     1.00  -0.3829
+ sigma0_0.05    lambda  1446.8      1.00       1.00     1.01   0.6946
+ sigma0_0.05      sig2   115.7      1.03       1.03     1.12   0.0541
+ sigma0_0.20        mu 22702.6      1.00       1.00     1.00  -0.0305
+ sigma0_0.20       tau   874.8      1.00       1.00     1.00  -0.5185
+ sigma0_0.20    lambda    77.3      1.00       1.00     1.01  -0.4335
+ sigma0_0.20      sig2   183.5      1.00       1.00     1.01  -0.6594
+ HW_p_estacionariedad Raftery_ok
+               0.6263       TRUE
+               0.3251       TRUE
+               0.4682       TRUE
+               0.3906       TRUE
+               0.2085       TRUE
+               0.5320       TRUE
+               0.0553       TRUE
+               0.1445       TRUE
+               0.4691       TRUE
+               0.6123       TRUE
+               0.8827      FALSE
+               0.6746       TRUE
+
+----- 3.4 GMRF RGB ( 3.4_resultados.rds ) -----
+
+==== 3.4 ====
+   escenario parametro   n_eff Rhat_rank Rhat_split Rhat_sup Geweke_z
+ sigma0_0.10      mu_R 22000.0      1.00       1.00     1.00  -1.9806
+ sigma0_0.10      mu_G 22000.0      1.00       1.00     1.00  -1.6950
+ sigma0_0.10      mu_B 22000.0      1.00       1.00     1.00  -1.9906
+ sigma0_0.10    lambda    13.0      1.05       1.01     1.07  -1.3930
+ sigma0_0.10  Sigma_11   174.7      1.02       1.02     1.09  -1.7869
+ sigma0_0.10  Sigma_21   227.8      1.01       1.01     1.04  -0.2479
+ sigma0_0.10  Sigma_31   421.4      1.02       1.02     1.08   1.1151
+ sigma0_0.10  Sigma_22   123.0      1.01       1.01     1.04   0.5155
+ sigma0_0.10  Sigma_32   158.0      1.01       1.01     1.04   1.1048
+ sigma0_0.10  Sigma_33   173.0      1.02       1.02     1.06   0.6974
+ sigma0_0.10  Omega_11    54.1      1.03       1.01     1.05   2.2081
+ sigma0_0.10  Omega_21    83.1      1.02       1.01     1.06  -1.7624
+ sigma0_0.10  Omega_31   109.4      1.01       1.01     1.07   1.6128
+ sigma0_0.10  Omega_22    59.1      1.02       1.01     1.07   1.7006
+ sigma0_0.10  Omega_32    61.5      1.03       1.01     1.07  -1.6552
+ sigma0_0.10  Omega_33    58.4      1.03       1.01     1.07   1.7318
+ sigma0_0.05      mu_R 21941.8      1.00       1.00     1.00  -0.1840
+ sigma0_0.05      mu_G 22000.0      1.00       1.00     1.00   0.6644
+ sigma0_0.05      mu_B 22000.0      1.00       1.00     1.00   1.1019
+ sigma0_0.05    lambda    26.3      1.09       1.02     1.15  -1.5199
+ sigma0_0.05  Sigma_11   111.4      1.02       1.03     1.10  -0.5923
+ sigma0_0.05  Sigma_21   228.2      1.04       1.04     1.16   1.4252
+ sigma0_0.05  Sigma_31    83.4      1.06       1.06     1.21  -0.1265
+ sigma0_0.05  Sigma_22    89.3      1.03       1.03     1.14  -0.0107
+ sigma0_0.05  Sigma_32   200.3      1.01       1.01     1.03   0.3901
+ sigma0_0.05  Sigma_33   119.1      1.02       1.03     1.10   0.4413
+ sigma0_0.05  Omega_11    48.0      1.06       1.01     1.10   1.2157
+ sigma0_0.05  Omega_21    73.6      1.03       1.01     1.06  -1.0778
+ sigma0_0.05  Omega_31   197.6      1.01       1.01     1.03   0.5562
+ sigma0_0.05  Omega_22    64.2      1.04       1.02     1.10   1.2439
+ sigma0_0.05  Omega_32    69.9      1.04       1.02     1.11  -1.2653
+ sigma0_0.05  Omega_33    52.7      1.05       1.03     1.14   1.3668
+ sigma0_0.20      mu_R 22000.0      1.00       1.00     1.00  -0.9909
+ sigma0_0.20      mu_G 21609.5      1.00       1.00     1.00  -1.1083
+ sigma0_0.20      mu_B 21848.3      1.00       1.00     1.00  -0.2775
+ sigma0_0.20    lambda    13.8      1.18       1.18     2.08  -0.4455
+ sigma0_0.20  Sigma_11   244.5      1.02       1.02     1.07  -1.4167
+ sigma0_0.20  Sigma_21   168.3      1.01       1.01     1.04  -2.5475
+ sigma0_0.20  Sigma_31   109.9      1.01       1.01     1.06  -1.2018
+ sigma0_0.20  Sigma_22   217.0      1.01       1.01     1.03  -2.6992
+ sigma0_0.20  Sigma_32    92.7      1.01       1.01     1.05  -1.2658
+ sigma0_0.20  Sigma_33   213.9      1.01       1.01     1.02  -0.7096
+ sigma0_0.20  Omega_11    77.1      1.09       1.08     1.41   1.4770
+ sigma0_0.20  Omega_21    87.5      1.04       1.05     1.21  -1.9424
+ sigma0_0.20  Omega_31    99.3      1.03       1.03     1.12   2.4622
+ sigma0_0.20  Omega_22    59.5      1.05       1.05     1.21   1.6816
+ sigma0_0.20  Omega_32    58.8      1.04       1.04     1.18  -1.7610
+ sigma0_0.20  Omega_33    56.6      1.04       1.04     1.21   1.6319
+ HW_p_estacionariedad Raftery_ok
+               0.1160       TRUE
+               0.1114       TRUE
+               0.0518       TRUE
+               0.9916       TRUE
+               0.6680       TRUE
+               0.3329       TRUE
+               0.0145       TRUE
+               0.7422       TRUE
+               0.3543       TRUE
+               0.1488       TRUE
+               0.6646       TRUE
+               0.5049      FALSE
+               0.3137       TRUE
+               0.5482      FALSE
+               0.5370       TRUE
+               0.6745       TRUE
+               0.4287       TRUE
+               0.9318       TRUE
+               0.8869       TRUE
+               0.9554      FALSE
+               0.3347       TRUE
+               0.0531       TRUE
+               0.1970      FALSE
+               0.1301      FALSE
+               0.5330       TRUE
+               0.1355       TRUE
+               0.9030      FALSE
+               0.8171      FALSE
+               0.6710       TRUE
+               0.8667       TRUE
+               0.8963      FALSE
+               0.9208       TRUE
+               0.2609       TRUE
+               0.7243       TRUE
+               0.4637       TRUE
+               0.1018      FALSE
+               0.2607       TRUE
+               0.3931       TRUE
+               0.3422       TRUE
+               0.4164       TRUE
+               0.3662       TRUE
+               0.2881       TRUE
+               0.1048       TRUE
+               0.1963      FALSE
+               0.1971      FALSE
+               0.2506      FALSE
+               0.2936      FALSE
+               0.2256      FALSE
+
+----- Incertidumbre de la asignacion -----
+      modelo   escenario nivel_ruido
+       Ising    rho_0.10        0.10
+       Ising    rho_0.05        0.05
+       Ising    rho_0.20        0.20
+ GMRF grises sigma0_0.10        0.10
+ GMRF grises sigma0_0.05        0.05
+ GMRF grises sigma0_0.20        0.20
+    GMRF RGB sigma0_0.10        0.10
+    GMRF RGB sigma0_0.05        0.05
+    GMRF RGB sigma0_0.20        0.20
+                                                                     criterio
+                                                           pi_i en [0.4, 0.6]
+                                                           pi_i en [0.4, 0.6]
+                                                           pi_i en [0.4, 0.6]
+ DE posterior (homogeneidad p90/mediana = 1.007): mediana 0.0573 | max 0.0640
+ DE posterior (homogeneidad p90/mediana = 1.007): mediana 0.0161 | max 0.0164
+ DE posterior (homogeneidad p90/mediana = 1.008): mediana 0.0948 | max 0.1222
+ DE posterior (homogeneidad p90/mediana = 1.006): mediana 0.0354 | max 0.0443
+ DE posterior (homogeneidad p90/mediana = 1.006): mediana 0.0187 | max 0.0217
+ DE posterior (homogeneidad p90/mediana = 1.007): mediana 0.0657 | max 0.0818
+ pct_ambiguos pct_errores_en_ambiguos precision_ambiguos precision_no_ambiguos
+        0.739                    31.9               46.3                  99.1
+        0.574                    22.3               77.7                  99.6
+        1.398                    26.9               59.0                  98.4
+           NA                      NA                 NA                    NA
+           NA                      NA                 NA                    NA
+           NA                      NA                 NA                    NA
+           NA                      NA                 NA                    NA
+           NA                      NA                 NA                    NA
+           NA                      NA                 NA                    NA
+
+================ RESUMEN DE CONVERGENCIA ================
+Parametros con Rhat_rank > 1.01: 36 de 66
+Parametros con Rhat_rank > 1.05: 6 de 66
+Parametros con Geweke |z| > 1.96: 9 de 66
+Parametros que no pasan Heidelberger-Welch (estacionariedad): 3 de 66
+Parametros con CVMC >= 5%: 0 de 66
+
+Listo. Archivos en: /home/sosacamargo/Desktop/Cde bayes/fuentes/Code/resultados/convergencia 

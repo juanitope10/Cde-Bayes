@@ -1,0 +1,2 @@
+"modelo","nivel_ruido","tiempo_s","neff_min","cvmc_medio","mse","snr","psnr","precision_MAP","precision_contaminada","mse_contaminada","snr_contaminada","beta_media","rho_media","tasa_acept_beta"
+"Ising",0.1,6.1601870059967,7.11967746161846,31.3556183371057,0.00884135961532593,18.7950510355273,20.5348094448579,0.98846435546875,0.8978271484375,0.1021728515625,8.16688644705435,0.604083777437996,0.090426935063448,0.38125

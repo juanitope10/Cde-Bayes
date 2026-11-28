@@ -49,6 +49,13 @@ if (!exists("dir_img")) {
   }
 }
 dir_out <- file.path(dir_out, "3.2")   # resultados de este punto en su subcarpeta
+# Salida aparte en modo de prueba para no pisar los resultados definitivos
+if (toupper(Sys.getenv("CDE_RAPIDO", "FALSE")) %in% c("TRUE", "1", "YES")) {
+  dir_out <- paste0(dir_out, "_rapido")
+}
+# Sufijo opcional de salida (corridas especiales: CDE_SUFIXO="_k50" -> 3.2_k50/)
+suf <- Sys.getenv("CDE_SUFIXO", "")
+if (nzchar(suf)) dir_out <- paste0(dir_out, suf)
 dir.create(dir_out, showWarnings = FALSE, recursive = TRUE)
 cat("Imágenes en:", dir_img, "\nResultados en:", dir_out, "\n")
 
@@ -60,21 +67,32 @@ config <- list(
   a_beta = 2, b_beta = 4,      # beta ~ Gamma(2, 4): media 0.5, sd 0.35
   a_rho  = 1, b_rho  = 1,      # rho  ~ Beta(1, 1) truncada en (0, 0.5) = Unif(0, 0.5)
   # Algoritmo
-  B      = 4000,               # iteraciones totales
-  burn   = 1000,               # calentamiento
+  B      = 5000,               # iteraciones totales POR CADENA (cadena única era 4000)
+  burn   = 1250,               # calentamiento (era 1000; margen extra para Geweke)
   delta  = 0.02,               # desv. estándar inicial de la propuesta de beta
   K      = 25,                 # barridos de Gibbs para X*. OJO: la media de beta baja al subir K (sesgo); verifica con K=50
-  beta0  = 0.5,                # valor inicial de beta
-  rho_ini = 0.10,              # valor inicial de rho
+  beta0  = 0.5,                # valor inicial de beta (cadena 1; las demás, dispersos)
+  rho_ini = 0.10,              # valor inicial de rho (cadena 1; las demás, dispersos)
+  # Cadenas independientes con valores iniciales dispersos: permiten el
+  # R-hat de Gelman-Rubin multicaseno (validación definitiva de convergencia)
+  n_cadenas = 4,
   # Adaptación de delta durante el calentamiento (blanco de aceptación ~30%)
   adapt  = TRUE, bloques_adapt = 50,
   # Cadena de píxeles adelgazada para diagnósticos (ahorro de memoria)
   thin   = 10
 )
+# Overrides por entorno para corridas especiales (sin tocar este archivo):
+#   CDE_K="50" | CDE_CADENAS="2" | CDE_NIVELES="0.10,0.20" | CDE_SUFIXO="_k50"
+if (nzchar(Sys.getenv("CDE_K", "")))        config$K        <- as.integer(Sys.getenv("CDE_K"))
+if (nzchar(Sys.getenv("CDE_CADENAS", "")))  config$n_cadenas <- as.integer(Sys.getenv("CDE_CADENAS"))
 if (RAPIDO) {
   config$B <- 120; config$burn <- 40; config$K <- 5; config$thin <- 4
+  config$n_cadenas <- 2
 }
 niveles_ruido <- if (RAPIDO) 0.10 else c(0.10, 0.05, 0.20)   # el principal primero (rho_0 = 0.10)
+if (nzchar(Sys.getenv("CDE_NIVELES", ""))) {
+  niveles_ruido <- as.numeric(strsplit(Sys.getenv("CDE_NIVELES"), ",")[[1]])
+}
 semilla <- 2026
 
 # ------------------------------------------------------------------------------
@@ -190,10 +208,12 @@ ejecutar_mcmc <- function(y, A, tab, cfg, beta0 = cfg$beta0, rho_ini = cfg$rho_i
       }
     }
 
-    # Adaptación de delta en el calentamiento (blanco: aceptación ~30%)
+    # Adaptación de delta en el calentamiento (blanco: aceptación ~30%; la
+    # banda anterior [0.15, 0.35] con factores 1.20/0.85 dejaba la tasa final
+    # en 21-26%; la banda actual [0.26, 0.34] la deja en 27-30%)
     if (isTRUE(cfg$adapt) && b <= cfg$burn && b %% cfg$bloques_adapt == 0) {
       tasa_bloque <- mean(acepta[(b - cfg$bloques_adapt + 1):b])
-      delta <- if (tasa_bloque > 0.35) delta * 1.20 else if (tasa_bloque < 0.15) delta * 0.85 else delta
+      delta <- if (tasa_bloque > 0.34) delta * 1.15 else if (tasa_bloque < 0.26) delta * 0.90 else delta
       cfg_l$delta <- delta
     }
 
@@ -222,6 +242,26 @@ resumen_posterior <- function(cadena) {
   c(Media = media, DE = dsd, EMC = emc, n_eff = neff, `CVMC(%)` = 100 * emc / abs(media),
     IC95_inf = unname(q[1]), IC95_sup = unname(q[2]),
     Geweke_z = as.numeric(geweke.diag(ch)$z))
+}
+
+# Resumen sobre varias cadenas: medias/DE/IC de las muestras combinadas,
+# n_eff con el mcmc.list de coda (densidad espectral combinada) y el
+# Geweke de PEOR cadena (máximo |z|) como alerta.
+resumen_posterior_mc <- function(cadenas) {
+  post  <- unlist(cadenas, use.names = FALSE)
+  ml    <- mcmc.list(lapply(cadenas, mcmc))
+  neff  <- suppressWarnings(as.numeric(effectiveSize(ml)))
+  if (!is.finite(neff) || neff <= 0) neff <- length(post)
+  media <- mean(post); dsd <- sd(post)
+  emc   <- dsd / sqrt(neff)
+  q     <- quantile(post, probs = c(0.025, 0.975))
+  gw <- sapply(cadenas, function(x)
+    tryCatch(as.numeric(geweke.diag(mcmc(x))$z)[1], error = function(e) NA_real_))
+  gw <- gw[is.finite(gw)]
+  gw_worst <- if (length(gw)) gw[which.max(abs(gw))] else NA_real_
+  c(Media = media, DE = dsd, EMC = emc, n_eff = neff, `CVMC(%)` = 100 * emc / max(abs(media), 1e-12),
+    IC95_inf = unname(q[1]), IC95_sup = unname(q[2]),
+    Geweke_z = gw_worst)
 }
 
 # Diagnóstico de un parámetro escalar (estándar del curso):
@@ -256,44 +296,80 @@ precision_restauracion <- function(x_map, x0, y, A) {
 }
 
 # ------------------------------------------------------------------------------
-# 6. ESCENARIO COMPLETO (un nivel de ruido)
+# 6. ESCENARIO COMPLETO (un nivel de ruido, varias cadenas independientes)
 # ------------------------------------------------------------------------------
 correr_escenario <- function(x0, rho0, A, tab, cfg, semilla) {
+  t_esc <- Sys.time()
   set.seed(semilla)
   cat(sprintf("\n================ rho_0 = %.2f ================\n", rho0))
-  y <- contaminar(x0, rho0)
+  y <- contaminar(x0, rho0)   # misma semilla que corridas previas: mismo ruido
   cat(sprintf("Píxeles invertidos: %d (%.2f%%)\n", sum(y != x0), 100 * mean(y != x0)))
 
-  res <- ejecutar_mcmc(y, A, tab, cfg)
+  nc <- max(1L, as.integer(cfg$n_cadenas))
+  # Valores iniciales dispersos: beta cruza beta_c = 0.4407 (fases distintas) y
+  # rho cubre el rango; fuerza a que las cadenas converjan entre sí (multicaseno)
+  beta_ini <- if (nc == 1) cfg$beta0 else c(0.5, 0.30, 0.70, 0.90, 0.40)[seq_len(nc)]
+  rho_ini_v <- if (nc == 1) cfg$rho_ini else c(0.10, 0.03, 0.25, 0.35, 0.15)[seq_len(nc)]
+
+  correr_cadena <- function(j) {
+    set.seed(semilla + 1000 * j)             # semilla propia y reproducible
+    xi <- switch(j, y,                        # cadena 1: inicio clásico (y)
+                 y * ifelse(runif(length(y)) < 0.30, -1, 1),  # 30% invertido
+                 -y,                                        # complementaria
+                 sample(c(-1, 1), length(y), replace = TRUE)) # aleatoria
+    ejecutar_mcmc(y, A, tab, cfg,
+                  beta0 = beta_ini[j], rho_ini = rho_ini_v[j], x_ini = xi)
+  }
+  cads <- if (nc > 1 && .Platform$OS.type == "unix") {
+    parallel::mclapply(seq_len(nc), correr_cadena,
+                       mc.cores = min(nc, 2), mc.preschedule = FALSE)
+  } else {
+    lapply(seq_len(nc), correr_cadena)
+  }
+  malas <- vapply(cads, function(z) inherits(z, "try-error"), logical(1))
+  if (any(malas)) stop("Fallo la cadena ", which(malas)[1], " del escenario rho_0=", rho0)
+
   post <- (cfg$burn + 1):cfg$B
-  beta_p <- res$beta[post]; rho_p <- res$rho[post]
+  beta_p <- unlist(lapply(cads, function(z) z$beta[post]), use.names = FALSE)
+  rho_p  <- unlist(lapply(cads, function(z) z$rho[post]),  use.names = FALSE)
+  cat(sprintf("%d cadenas x %d iteraciones (burn %d): %d muestras post combinadas\n",
+              nc, cfg$B, cfg$burn, length(beta_p)))
 
-  tab_res <- rbind(beta = resumen_posterior(beta_p), rho = resumen_posterior(rho_p))
-  cat("\n--- Resumen posterior (post burn-in) ---\n"); print(round(tab_res, 4))
-  tasa <- mean(res$acepta[post])
-  cat(sprintf("Tasa de aceptación de beta (post burn-in): %.1f%% (delta final = %.4f)\n",
-              100 * tasa, res$delta))
+  tab_res <- rbind(beta = resumen_posterior_mc(lapply(cads, function(z) z$beta[post])),
+                   rho  = resumen_posterior_mc(lapply(cads, function(z) z$rho[post])))
+  cat("\n--- Resumen posterior (post burn-in, cadenas combinadas) ---\n"); print(round(tab_res, 4))
+  tasa <- mean(unlist(lapply(cads, function(z) z$acepta[post])))
+  cat(sprintf("Tasa de aceptación de beta (post burn-in): %.1f%% | delta final por cadena: %s\n",
+              100 * tasa,
+              paste(sprintf("%.4f", sapply(cads, `[[`, "delta")), collapse = ", ")))
 
-  # Diagnósticos de cada parámetro escalar: traza, ACF, n_eff, EMC, CVMC, IC95%
+  # Diagnósticos de cada parámetro escalar (muestras combinadas): traza, ACF, n_eff, EMC, CVMC, IC95%
   dibujar(sprintf("diag_beta_%.2f.png", rho0), 1200, 450,
           function() diagnostico_param(beta_p, "beta", expression(beta)))
   dibujar(sprintf("diag_rho_%.2f.png", rho0), 1200, 450,
           function() diagnostico_param(rho_p, "rho", expression(rho)))
 
-  # Diagnóstico de pi_i = P(X_i = +1 | y) con las cadenas de píxeles adelgazadas
+  # Diagnóstico de pi_i = P(X_i = +1 | y): promedio de las cadenas de píxeles
+  # adelgazadas; n_eff y CVMC promediados por cadena (mejor que concatenar)
   cat("\n--- Diagnóstico de pi_i (cadenas de píxeles adelgazadas) ---\n")
-  X_th <- matrix(as.numeric(res$X_th), nrow = nrow(res$X_th))   # 0/1
-  neff_pix <- as.numeric(effectiveSize(mcmc(X_th)))
-  # Cadenas constantes (pi_i en {0,1}): n_eff indefinido -> se fija en el largo
-  neff_pix[!is.finite(neff_pix) | neff_pix <= 0] <- nrow(X_th)
-  pi_th    <- colMeans(X_th)
-  emc_pix  <- sqrt(pmax(pi_th * (1 - pi_th), 0) / neff_pix)
-  cvmc_pix <- 100 * emc_pix / pmax(pi_th, 0.05)   # suelo de 0.05 en el denominador
-  cat(sprintf("n_eff de pi_i: min = %.0f | mediana = %.0f\n", min(neff_pix), median(neff_pix)))
+  pi_cad <- sapply(cads, function(z) z$pi)              # P x nc
+  res_pi <- rowMeans(pi_cad)
+  neff_cad <- sapply(cads, function(z) {
+    Xc <- matrix(as.numeric(z$X_th), nrow = nrow(z$X_th))
+    ne <- as.numeric(effectiveSize(mcmc(Xc)))
+    ne[!is.finite(ne) | ne <= 0] <- nrow(Xc)
+    ne
+  })
+  pi_cad_m <- colMeans(pi_cad)
+  neff_pix <- rowMeans(neff_cad)
+  emc_pix  <- sqrt(pmax(pi_cad_m * (1 - pi_cad_m), 0) / neff_pix)
+  cvmc_pix <- 100 * emc_pix / pmax(pi_cad_m, 0.05)   # suelo de 0.05 en el denominador
+  cat(sprintf("n_eff de pi_i (promedio entre cadenas): min = %.0f | mediana = %.0f\n",
+              min(neff_pix), median(neff_pix)))
   cat(sprintf("CVMC de pi_i (%%): mediana = %.3f | media = %.3f | max = %.3f\n",
               median(cvmc_pix), mean(cvmc_pix), max(cvmc_pix)))
 
-  x_map <- ifelse(res$pi >= 0.5, 1, -1)
+  x_map <- ifelse(res_pi >= 0.5, 1, -1)
   prec  <- precision_restauracion(x_map, x0, y, A)
   cat(sprintf("Píxeles correctos: imagen contaminada = %.2f%% | restaurada (MAP) = %.2f%%\n",
               100 * prec["Y_global"], 100 * prec["MAP_global"]))
@@ -305,15 +381,17 @@ correr_escenario <- function(x0, rho0, A, tab, cfg, semilla) {
   # Métricas de calidad en escala de imagen {0,1} (0 = negro, 1 = blanco)
   x0_img   <- ifelse(x0 == 1, 0, 1)
   y_img    <- ifelse(y == 1, 0, 1)
-  xhat_img <- 1 - res$pi                       # media posterior de Pr(X_i = -1 | y)
+  xhat_img <- 1 - res_pi                       # media posterior de Pr(X_i = -1 | y)
   mse  <- mean((xhat_img - x0_img)^2)
   mse_y <- mean((y_img - x0_img)^2)
   snr  <- 10 * log10(mean(x0_img^2) / mse)     # dB
   psnr <- 10 * log10(1 / mse)                  # rango [0,1]
   snr_y <- 10 * log10(mean(x0_img^2) / mse_y)
 
+  tiempos <- sapply(cads, `[[`, "tiempo")
   metricas <- data.frame(
-    modelo = "Ising", nivel_ruido = rho0, tiempo_s = res$tiempo,
+    modelo = "Ising", nivel_ruido = rho0,
+    tiempo_s = as.numeric(difftime(Sys.time(), t_esc, units = "secs")),
     neff_min = min(c(neff_pix, tab_res[, "n_eff"])),
     cvmc_medio = mean(c(cvmc_pix, tab_res[, "CVMC(%)"])),
     mse = mse, snr = snr, psnr = psnr, precision_MAP = unname(prec["MAP_global"]),
@@ -325,8 +403,18 @@ correr_escenario <- function(x0, rho0, A, tab, cfg, semilla) {
   cat(sprintf("MSE = %.5f | SNR = %.2f dB | PSNR = %.2f dB\n", mse, snr, psnr))
   cat(sprintf("   (imagen contaminada: MSE = %.5f | SNR = %.2f dB)\n", mse_y, snr_y))
 
-  c(list(rho0 = rho0, x0 = x0, y = y, x_map = x_map, tab = tab_res, tasa = tasa,
-         prec = prec, post = post, metricas = metricas, xhat_img = xhat_img), res)
+  list(rho0 = rho0, x0 = x0, y = y, x_map = x_map, tab = tab_res, tasa = tasa,
+       prec = prec, post = seq_along(beta_p), metricas = metricas, xhat_img = xhat_img,
+       # muestras post combinadas (compatibilidad con diagnósticos y tablas)
+       beta = beta_p, rho = rho_p, pi = res_pi,
+       acepta = unlist(lapply(cads, function(z) z$acepta[post]), use.names = FALSE),
+       S = unlist(lapply(cads, function(z) z$S[post]), use.names = FALSE),
+       x_final = cads[[1]]$x_final,
+       # cadenas completas por cadena (con burn-in): para el R-hat multicaseno
+       cad_beta = lapply(cads, `[[`, "beta"), cad_rho = lapply(cads, `[[`, "rho"),
+       burn = cfg$burn,   # burn-in usado (las cadenas completas lo incluyen)
+       pi_cad = pi_cad, delta = sapply(cads, `[[`, "delta"), tiempos = tiempos,
+       n_cadenas = nc)
 }
 
 # ------------------------------------------------------------------------------
@@ -342,12 +430,12 @@ mapa_prob <- function(pi_vec, titulo) {
 
 panel_escenario <- function(r) {
   op <- par(mfrow = c(2, 4), mar = c(4, 4, 3, 1)); on.exit(par(op))
-  b <- r$beta[r$post]; rh <- r$rho[r$post]
-  plot(r$beta, type = "l", col = "grey40", xlab = "Iteración", ylab = expression(beta),
-       main = expression("Traza de " * beta)); abline(v = r$post[1], lty = 3)
+  b <- r$beta[r$post]; rh <- r$rho[r$post]   # post = muestras combinadas de las cadenas
+  plot(r$beta, type = "l", col = "grey40", xlab = "Muestra post. combinada", ylab = expression(beta),
+       main = expression("Traza de " * beta))
   abline(h = mean(b), col = "red", lwd = 2); legend("bottomright", "media post.", col = "red", lwd = 2, bty = "n", cex = .8)
-  plot(r$rho, type = "l", col = "grey40", xlab = "Iteración", ylab = expression(rho),
-       main = expression("Traza de " * rho)); abline(v = r$post[1], lty = 3)
+  plot(r$rho, type = "l", col = "grey40", xlab = "Muestra post. combinada", ylab = expression(rho),
+       main = expression("Traza de " * rho))
   abline(h = mean(rh), col = "red", lwd = 2); abline(h = r$rho0, col = "blue", lwd = 2, lty = 2)
   legend("topright", c("media post.", expression(rho[0])), col = c("red", "blue"), lwd = 2, lty = c(1, 2), bty = "n", cex = .8)
   acf(b,  lag.max = 60, main = expression("ACF de " * beta))
@@ -376,7 +464,13 @@ dibujar <- function(archivo, ancho, alto, fun) {
 
 # ==============================================================================
 # 8. EJECUCIÓN
+#    (Si CDE_SOLO_FUNCIONES=TRUE se cargan config, funciones y utilidades sin
+#     correr los escenarios: lo usan 3.2_k50.R y sensibilidad_ising.R)
 # ==============================================================================
+if (identical(Sys.getenv("CDE_SOLO_FUNCIONES"), "TRUE")) {
+  cat("CDE_SOLO_FUNCIONES=TRUE: se cargan las funciones de 3.2.R sin ejecutar.\n")
+} else {
+
 A   <- construir_adyacencia(M, N)
 tab <- preparar_tablero(A, M, N)
 stopifnot(class(A) == "dgCMatrix")
@@ -424,3 +518,5 @@ resultados_ligero <- lapply(resultados, function(r) { r$X_th <- NULL; r })
 saveRDS(list(resumen = resumen, comp = comp, resultados = resultados_ligero),
         file.path(dir_out, "3.2_resultados.rds"))
 cat("\nResultados guardados en:", dir_out, "\n")
+
+} # fin CDE_SOLO_FUNCIONES
