@@ -1,0 +1,2001 @@
+\documentclass[12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot,es-noshorthands]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,shapes.geometric}
+\tikzset{
+  dag/.style={>={Stealth[length=2.2mm]}, every edge/.style={draw,->,thick}},
+  rv/.style={circle, draw, thick, minimum size=10mm, inner sep=1pt},
+  obs/.style={rv, fill=gray!30},
+  hyp/.style={rectangle, draw, minimum height=6.5mm, inner sep=3pt},
+  fij/.style={rectangle, draw, thick, fill=black!8, minimum height=6.5mm, inner sep=3pt},
+  det/.style={ellipse, draw, dashed, thick, minimum height=9mm, inner sep=1pt}
+}
+\usepackage[colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue]{hyperref}
+
+\graphicspath{{./images/}}
+
+\newtheorem{proposicion}{Proposición}
+\newcommand{\E}{\textsf{E}}
+\newcommand{\Prob}{\textsf{Pr}}
+
+% ---------- Diseño: colores, títulos y cuadros ----------
+\usepackage[skins,breakable]{tcolorbox}
+\usepackage{titlesec}
+
+\definecolor{azulunal}{HTML}{1B3A5C}
+\definecolor{pizarra}{HTML}{3F4E5E}
+\definecolor{granate}{HTML}{7B2D26}
+\definecolor{fondo}{HTML}{F5F6F8}
+
+\hypersetup{linkcolor=azulunal, citecolor=azulunal, urlcolor=azulunal}
+
+\titleformat{\section}{\Large\bfseries\color{azulunal}}{\thesection}{0.8em}{}
+  [\vspace{-0.9ex}{\color{black!25}\titlerule[0.4pt]}]
+\titleformat{\subsection}{\large\bfseries\color{azulunal}}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{azulunal}}{\thesubsubsection}{0.8em}{}
+
+% Cuadros sobrios: fondo gris claro, filete a la izquierda y título en versalitas.
+\tcbset{
+  nota/.style={enhanced, breakable, sharp corners, frame hidden,
+    colback=fondo, boxrule=0pt,
+    left=4mm, right=3mm, top=2mm, bottom=2mm,
+    before skip=10pt, after skip=10pt,
+    detach title, before upper={\tcbtitle\par\smallskip},
+    fonttitle=\bfseries\scshape}
+}
+\newtcolorbox{pregunta}[1][Pregunta central]{nota,
+  borderline west={1.6pt}{0pt}{azulunal}, coltitle=azulunal, title={#1}}
+\newtcolorbox{clave}[1][Resultado clave]{nota,
+  borderline west={1.6pt}{0pt}{azulunal}, coltitle=azulunal, title={#1}}
+\newtcolorbox{idea}[1][Idea clave]{nota,
+  borderline west={1.6pt}{0pt}{pizarra}, coltitle=pizarra, title={#1}}
+\newtcolorbox{hallazgo}[1][Hallazgo]{nota,
+  borderline west={1.6pt}{0pt}{pizarra}, coltitle=pizarra, title={#1}}
+\newtcolorbox{advertencia}[1][Observación]{nota,
+  borderline west={1.6pt}{0pt}{granate}, coltitle=granate, title={#1}}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+
+{\color{azulunal}\rule{\textwidth}{0.8pt}}\\[0.6cm]
+{\Huge\bfseries\color{azulunal} Restauración bayesiana de imágenes\\[0.3cm]
+\LARGE\mdseries mediante campos aleatorios de Markov\par}
+\vspace{0.5cm}
+{\color{azulunal}\rule{\textwidth}{0.8pt}}\\[0.4cm]
+{\large Modelos de Ising, GMRF y GMRF multivariado ajustados por MCMC\par}
+
+\vspace{4cm}
+
+% REVISAR: "Juan Camilo Sosa" aparecía como autor y como profesor.
+Juan Camilo Sosa\\
+Johann David Sanchez Niño
+
+\vspace{3.5cm}
+
+Profesor: Juan Camilo Sosa
+
+\vspace{3cm}
+
+\includegraphics[width=0.2\textwidth]{escudo_unal.png}
+
+Universidad Nacional de Colombia \\
+Facultad de Ciencias, Departamento de Estadística\\
+Bogotá, Colombia\\
+2026
+
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+%======================================================================
+\section{Introducción}
+\label{sec:intro}
+%======================================================================
+
+Restaurar una imagen es recuperar la imagen verdadera $\boldsymbol{X}$ a partir
+de una versión contaminada $\boldsymbol{Y}$. Desde el punto de vista bayesiano,
+la imagen es un parámetro de muy alta dimensión ($P = 16\,384$ píxeles en una
+imagen de $128\times128$) y la información que permite recuperarla proviene de
+una distribución previa que expresa que los píxeles vecinos tienden a parecerse.
+Este trabajo estudia tres versiones del problema, cada una con su modelo:
+
+\begin{itemize}
+  \item una imagen \textbf{binaria} (silueta de un caballo) con ruido de
+        \textit{volteo} y una previa de \textbf{Ising};
+  \item una imagen en \textbf{escala de grises} (el camarógrafo) con ruido
+        gaussiano y una previa de \textbf{campo aleatorio gaussiano de Markov}
+        (GMRF);
+  \item una imagen \textbf{RGB} (la astronauta) con ruido gaussiano
+        trivariado y un \textbf{GMRF multivariado} con estructura de Kronecker.
+\end{itemize}
+
+Como las imágenes verdaderas se conocen, la contaminación se simula con tres
+niveles de ruido y la restauración puede evaluarse contra la verdad. La pregunta
+central es:
+
+\begin{pregunta}
+\large\itshape ¿Cuánto mejora la restauración al incorporar dependencia espacial
+y qué información aporta la distribución posterior cuando aumenta el ruido?
+\end{pregunta}
+
+Los tres modelos se ajustan por MCMC (Gibbs, Metropolis--Hastings y el
+algoritmo de intercambio). Para cada uno se presentan la formulación, las
+condicionales completas, las decisiones de implementación y de elección de
+hiperparámetros, los resultados y una verificación bayesiana: diagnósticos de
+convergencia, probabilidades posteriores de contrastes, chequeos predictivos y
+sensibilidad a la previa. La Sección~\ref{sec:31} describe la representación de
+las imágenes; las Secciones~\ref{sec:32}, \ref{sec:33} y \ref{sec:34}, los tres
+modelos; la Sección~\ref{sec:discusion} compara los resultados y la
+Sección~\ref{sec:conclusiones} responde la pregunta central.
+
+%======================================================================
+\section{Representación de imágenes y ruido}
+\label{sec:31}
+%======================================================================
+
+\subsection{El grafo de vecindad}
+
+Una imagen de $M\times N$ píxeles se representa con el grafo no dirigido
+$G=(V,E)$: cada píxel es un vértice ($|V| = P = MN$) y dos píxeles son
+\textbf{vecinos} ($i\sim j$) si comparten un lado (vecindad de cuatro vecinos).
+$N_i$ denota el conjunto de vecinos del píxel $i$ y $d_i = |N_i|$ su grado.
+
+\begin{proposicion}[Grados y aristas]
+En la rejilla $M\times N$ hay $4$ esquinas de grado 2, $2(M-2)+2(N-2)$ píxeles
+de borde de grado 3 y $(M-2)(N-2)$ píxeles interiores de grado 4. El número de
+aristas es $|E| = M(N-1)+N(M-1)$.
+\end{proposicion}
+
+\begin{proof}
+Un píxel en la posición $(r,c)$ tiene vecino arriba si $r>1$, abajo si $r<M$, a
+la izquierda si $c>1$ y a la derecha si $c<N$; en una esquina fallan dos de estas
+condiciones, en un borde una y en el interior ninguna. Las aristas horizontales
+son $M(N-1)$ y las verticales $N(M-1)$. Como comprobación,
+$\sum_i d_i = 2|E|$.
+\end{proof}
+
+Las matrices del grafo son la \textbf{adyacencia} $\mathbf{A}$ ($A_{ij}=1$ si
+$i\sim j$), la matriz de \textbf{grados}
+$\mathbf{D}=\operatorname{diag}(d_1,\dots,d_P)$ y la \textbf{Laplaciana}
+$\mathbf{L}=\mathbf{D}-\mathbf{A}$.
+
+\begin{proposicion}[Propiedades de la Laplaciana]
+\label{prp:lap}
+\begin{enumerate}
+  \item $\mathbf{L}$ es simétrica y $\mathbf{L}\mathbf{1}=\mathbf{0}$.
+  \item $\boldsymbol{x}^\mathsf{T}\mathbf{L}\boldsymbol{x}=\sum_{i\sim j}(x_i-x_j)^2\ge 0$:
+        es semidefinida positiva.
+  \item Como el grafo es conexo, el valor propio $0$ es simple, con vector
+        propio $\mathbf{1}$.
+  \item $\operatorname{tr}(\mathbf{L})=\sum_i d_i = 2|E|$.
+  \item Sus valores propios son
+        $w_{k\ell}=4\sin^2\!\big(\tfrac{\pi k}{2M}\big)+4\sin^2\!\big(\tfrac{\pi\ell}{2N}\big)$,
+        $k=0,\dots,M-1$, $\ell=0,\dots,N-1$, todos en $[0,8)$.
+\end{enumerate}
+\end{proposicion}
+
+\begin{proof}[Idea de la prueba]
+(1) y (4) son inmediatas. Para (2),
+$\boldsymbol{x}^\mathsf{T}\mathbf{D}\boldsymbol{x}=\sum_{i\sim j}(x_i^2+x_j^2)$ y
+$\boldsymbol{x}^\mathsf{T}\mathbf{A}\boldsymbol{x}=2\sum_{i\sim j}x_ix_j$; la
+diferencia es la suma de cuadrados, que solo se anula si $\boldsymbol{x}$ es
+constante en cada componente conexa, lo que da (3). Para (5), $\mathbf{L}$ es
+la suma de Kronecker de las Laplacianas de dos caminos, cuyos vectores propios
+son los de la transformada coseno discreta.
+\end{proof}
+
+Cada propiedad se usa en los modelos: (2) es la penalización de suavidad de los
+GMRF; (1) implica que la previa no penaliza el nivel medio, por lo que se
+necesita $\tau>0$ (Sección~\ref{sec:33}) o el término $\mathbf{I}$
+(Sección~\ref{sec:34}) para que sea propia; la semidefinición garantiza que
+$\tau\mathbf{I}+\lambda\mathbf{L}$ y
+$(\mathbf{I}+\lambda\mathbf{L})\otimes\mathbf{\Omega}$ sean definidas positivas,
+y (5) permite calcular $\log|\mathbf{Q}|$ de forma exacta y rápida.
+
+\textbf{Dispersión.} $\mathbf{A}$ tiene $2|E| = 65\,024$ entradas no nulas de
+$P^2\approx 2.7\times10^8$ (el 0.024\,\%). Guardadas como matrices densas
+ocuparían unos 2~GB cada una; en formato disperso, menos de 1~MB. Las aristas se
+generan de forma vectorizada (todas las horizontales y todas las verticales a la
+vez) y se pasan a \texttt{Matrix::sparseMatrix}, de modo que los productos
+$\mathbf{A}\boldsymbol{x}$ y $\mathbf{L}\boldsymbol{x}$ cuestan $O(P)$.
+
+\textbf{Verificación numérica.} El código comprueba los grados, el número de
+aristas, la simetría de $\mathbf{L}$, que sus filas sumen cero y que
+$\operatorname{tr}(\mathbf{L})=\sum_i d_i$ (Tabla~\ref{tab:grafo}).
+
+\begin{table}[H]
+  \centering
+  \caption{Verificación del grafo de la rejilla $128\times128$.}
+  \label{tab:grafo}
+  \begin{tabular}{lll}
+    \toprule
+    Verificación & Obtenido & Esperado \\
+    \midrule
+    Esquinas (grado 2) & 4 & 4 \\
+    Bordes (grado 3) & 504 & $2(126)+2(126)=504$ \\
+    Interior (grado 4) & 15\,876 & $126^2 = 15\,876$ \\
+    Aristas & 32\,512 & $2\cdot128\cdot127 = 32\,512$ \\
+    $\mathbf{L}$ simétrica / filas nulas / $\operatorname{tr}=\sum d_i$
+      & todas verdaderas & --- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Bipartición: el tablero de ajedrez}
+\label{sec:tablero}
+
+\begin{proposicion}[Bipartición]
+Sean $\mathcal{C}_1=\{(r,c): r+c \text{ par}\}$ y
+$\mathcal{C}_2=\{(r,c): r+c \text{ impar}\}$. Toda arista une un vértice de
+$\mathcal{C}_1$ con uno de $\mathcal{C}_2$.
+\end{proposicion}
+
+\begin{proof}
+Moverse a un vecino cambia $r$ o $c$ en exactamente una unidad y, por tanto,
+cambia la paridad de $r+c$.
+\end{proof}
+
+\begin{idea}[Actualización en bloque]
+En los tres modelos la condicional completa de un píxel depende solo de sus
+vecinos (propiedad de Markov), y todos ellos son del otro color. Por lo tanto,
+dados los píxeles de un color, los del otro son condicionalmente independientes
+y pueden actualizarse \textbf{todos a la vez} de forma exacta: cada barrido de
+Gibbs son dos medios barridos vectorizados en lugar de 16\,384 actualizaciones
+sueltas.
+\end{idea}
+
+\subsection{Vectorización y codificación}
+
+Los modelos trabajan con vectores. Se usa el orden por columnas,
+$k=(c-1)M+r$, que es el mismo con el que se numeran los vértices al construir
+$\mathbf{L}$; las conversiones se verifican ida y vuelta.
+
+\begin{itemize}
+  \item \textbf{Binaria.} El archivo trae $0$ (silueta negra) y $1$ (fondo
+        blanco); el Ising usa $+1$ para el negro y $-1$ para el blanco, es
+        decir, $x = 1-2v$.
+  \item \textbf{Grises.} Se conserva la intensidad $x_i\in[0,1]$. El ruido puede
+        sacar los valores del intervalo; el modelo los usa sin recortar y solo
+        se recortan para dibujar.
+  \item \textbf{RGB.} El arreglo $M\times N\times 3$ se convierte en una matriz
+        $\mathbf{X}$ de $P\times3$ (una fila por píxel). En el orden por píxel,
+        $\operatorname{vec}(\mathbf{X}^\mathsf{T})=(R_1,G_1,B_1,R_2,\dots)$, la
+        precisión del modelo es $(\mathbf{I}_P+\lambda\mathbf{L})\otimes\mathbf{\Omega}$,
+        como en el enunciado. Nunca se construye la matriz de $3P\times3P$.
+\end{itemize}
+
+\subsection{Mecanismos de contaminación}
+\label{sec:ruido}
+
+\begin{itemize}
+  \item \textbf{Binaria:} cada píxel se voltea de forma independiente,
+        $\Prob(Y_i=-X_i^{(0)})=\rho_0$, con $\rho_0\in\{0.05,\,0.10,\,0.20\}$.
+  \item \textbf{Grises:} $Y_i = X_i^{(0)}+\varepsilon_i$,
+        $\varepsilon_i\stackrel{\text{iid}}{\sim}\textsf{N}(0,\sigma_0^2)$, con
+        $\sigma_0\in\{0.05,\,0.10,\,0.20\}$.
+  \item \textbf{RGB:} $\boldsymbol{Y}_i=\boldsymbol{X}_i^{(0)}+\boldsymbol{\varepsilon}_i$,
+        $\boldsymbol{\varepsilon}_i\stackrel{\text{iid}}{\sim}\textsf{N}_3(\mathbf{0},\sigma_0^2\mathbf{I}_3)$,
+        con los mismos tres niveles (ruido independiente entre canales).
+\end{itemize}
+
+El nivel intermedio (0.10) es el escenario principal del caso; los otros dos
+permiten estudiar el efecto del ruido.
+
+\subsection{Exploración de las imágenes}
+
+\begin{table}[H]
+  \centering
+  \caption{Resumen empírico de las tres imágenes ($128\times128$, valores en $[0,1]$).}
+  \label{tab:resumen-imagenes}
+  \begin{tabular}{lrrrr}
+    \toprule
+    Imagen & Media & DE & Mín & Máx \\
+    \midrule
+    Binaria (0/1) & 0.6699 & 0.4703 & 0 & 1 \\
+    Grises        & 0.5061 & 0.2846 & 0 & 1 \\
+    RGB canal R   & 0.5552 & 0.3172 & 0 & 1 \\
+    RGB canal G   & 0.4149 & 0.2949 & 0 & 1 \\
+    RGB canal B   & 0.3787 & 0.2997 & 0 & 1 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Binaria}: 5\,408 píxeles $+1$ (negro, 33.0\,\%) y 10\,976
+        píxeles $-1$ (blanco, 67.0\,\%).
+  \item \textbf{Grises}: media 0.506 y desviación 0.285; hay estructura real
+        en todo el rango de intensidades.
+  \item \textbf{RGB}: medias $(0.555,\,0.415,\,0.379)$ y correlaciones altas
+        entre canales ($r_{RG}\approx0.84$, $r_{GB}\approx0.96$,
+        $r_{RB}\approx0.72$), lo que justifica modelar los tres canales
+        \textbf{conjuntamente} (Sección~\ref{sec:34}).
+\end{itemize}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{comparacion_originales.png}
+  \caption{Las tres imágenes originales (verdad conocida).}
+  \label{fig:originales}
+\end{figure}
+
+%======================================================================
+\section{Imagen binaria: modelo de Ising}
+\label{sec:32}
+%======================================================================
+
+\subsection{Modelo}
+
+Sea $\boldsymbol{X}\in\{-1,+1\}^P$ la imagen latente. El modelo bayesiano es
+\begin{align*}
+\Prob(Y_i = y_i \mid X_i = x_i, \rho)
+&= (1-\rho)^{\mathbb{I}(y_i = x_i)}\,\rho^{\mathbb{I}(y_i \neq x_i)},\\
+p(\boldsymbol{x}\mid\beta)
+&= \frac{1}{Z(\beta)}\exp\Big\{\beta \sum_{i\sim j} x_i x_j\Big\},\\
+\beta &\sim \textsf{G}(a_\beta, b_\beta),\qquad
+\rho \sim \textsf{Beta}(a_\rho, b_\rho)\ \text{truncada en }(0,1/2).
+\end{align*}
+
+La notación $i\sim j$ cuenta cada arista una sola vez, de modo que
+$S(\boldsymbol{x}) = \sum_{i\sim j} x_i x_j = \tfrac12 \boldsymbol{x}^\mathsf{T}\mathbf{A}\boldsymbol{x}$
+y $Z(\beta) = \sum_{\boldsymbol{x}} \exp\{\beta S(\boldsymbol{x})\}$ es una suma
+sobre $2^{16\,384}$ configuraciones. Con $\boldsymbol{x}\in\{-1,+1\}^P$,
+$S(\boldsymbol{x}) = |E| - 2D(\boldsymbol{x})$, donde $D$ es el número de
+aristas discordantes: $\beta$ penaliza cada par de vecinos distintos con el mismo
+costo $2\beta$. La truncación $\rho<1/2$ es necesaria para la identificabilidad:
+la verosimilitud es invariante a $(\boldsymbol{x},\rho)\mapsto(-\boldsymbol{x},1-\rho)$
+y la previa de Ising también, de modo que sin la truncación la posterior sería
+bimodal.
+
+La \textbf{posterior conjunta} es
+\[
+p(\boldsymbol{x},\beta,\rho\mid\boldsymbol{y})
+\propto
+\Big[\prod_{i=1}^P (1-\rho)^{\mathbb{I}(y_i = x_i)}\rho^{\mathbb{I}(y_i \neq x_i)}\Big]
+\cdot \frac{e^{\beta S(\boldsymbol{x})}}{Z(\beta)} \cdot p(\beta)\, p(\rho),
+\]
+donde $Z(\beta)$ \textbf{no} es una constante: depende de $\beta$, que es un
+parámetro desconocido.
+
+\subsection{Grafo acíclico dirigido}
+\label{sec:dag-32}
+
+La Figura~\ref{fig:dag-32} muestra la estructura jerárquica del modelo como un
+grafo acíclico dirigido (DAG). En los tres DAG de este documento se usa la misma
+convención: los \textbf{círculos} son cantidades aleatorias, el \textbf{círculo
+sombreado} es el dato observado, los \textbf{rectángulos blancos} son
+hiperparámetros fijos, el \textbf{rectángulo gris} es la estructura de vecindad
+(conocida) y la \textbf{elipse punteada} es un nodo determinista. Cada flecha
+indica que la distribución del nodo de llegada se define condicionalmente en el
+nodo de salida, de modo que la densidad conjunta es el producto de la
+distribución de cada nodo dados sus padres.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[dag, x=1cm, y=1cm]
+    % Nivel 1: hiperparámetros (uno por cuadro) y estructura fija
+    \node[hyp] (ab) at (0,4.5)    {$a_\beta$};
+    \node[hyp] (bb) at (1.5,4.5)  {$b_\beta$};
+    \node[fij] (G)  at (3.75,4.5) {$G=(V,E)$};
+    \node[hyp] (ar) at (6,4.5)    {$a_\rho$};
+    \node[hyp] (br) at (7.5,4.5)  {$b_\rho$};
+    % Nivel 2: parámetros
+    \node[rv]  (b)  at (0.75,3)   {$\beta$};
+    \node[rv]  (r)  at (6.75,3)   {$\rho$};
+    % Nivel 3: imagen latente
+    \node[rv]  (x)  at (3.75,1.5) {$\boldsymbol{X}$};
+    % Nivel 4: datos
+    \node[obs] (y)  at (3.75,0)   {$\boldsymbol{Y}$};
+    \path (ab) edge (b)  (bb) edge (b)
+          (ar) edge (r)  (br) edge (r)
+          (b)  edge (x)  (G)  edge (x)
+          (x)  edge (y)  (r)  edge (y);
+  \end{tikzpicture}
+  \caption{DAG del modelo de Ising. $\boldsymbol{X}\in\{-1,+1\}^P$ es la imagen
+           latente y $\boldsymbol{Y}$ la imagen contaminada.}
+  \label{fig:dag-32}
+\end{figure}
+
+La factorización que se lee del grafo es
+\[
+p(\boldsymbol{y},\boldsymbol{x},\beta,\rho)
+= p(\boldsymbol{y}\mid\boldsymbol{x},\rho)\,p(\boldsymbol{x}\mid\beta)\,p(\beta)\,p(\rho),
+\]
+que es exactamente el numerador de la posterior conjunta. El grafo también
+explica la estructura de las condicionales: $\rho$ solo se conecta con los datos
+a través de $\boldsymbol{X}$ (su condicional depende de $\boldsymbol{x}$ y
+$\boldsymbol{y}$), y $\beta$ solo a través de $\boldsymbol{X}$ (su condicional
+depende de $\boldsymbol{x}$, pero no de $\boldsymbol{y}$). El DAG está dibujado a
+nivel de bloques: \emph{dentro} del nodo $\boldsymbol{X}$ las dependencias entre
+píxeles no son dirigidas, sino las del campo de Markov sobre $G$
+(Sección~\ref{sec:31}); por eso $\boldsymbol{X}$ aparece como un solo nodo
+vectorial.
+
+\subsection{Condicionales completas}
+
+\textbf{Condicional de $X_i$.} Solo las aristas $(i,j)$ con $j\in N_i$ contienen
+a $x_i$ y la verosimilitud factoriza por píxel, así que el logaritmo de las odds
+de $x_i=+1$ frente a $x_i=-1$ es
+\[
+\log\frac{\Prob(X_i=+1\mid\cdot)}{\Prob(X_i=-1\mid\cdot)}
+= 2\beta\sum_{j\in N_i} x_j + \log\frac{\Prob(y_i\mid +1)}{\Prob(y_i\mid -1)} .
+\]
+El cociente de verosimilitudes vale $(1-\rho)/\rho$ si $y_i=+1$ y
+$\rho/(1-\rho)$ si $y_i=-1$; en ambos casos su logaritmo es
+$y_i\log\frac{1-\rho}{\rho}$. Por lo tanto
+\[
+\boxed{\ \Prob(X_i = +1 \mid \text{resto})
+= \operatorname{expit}\Big(2\beta\sum_{j\in N_i}x_j + y_i\log\tfrac{1-\rho}{\rho}\Big)\ }
+\]
+que solo depende de $y_i$ y de los cuatro vecinos.
+
+\textbf{Condicional de $\rho$.} Con $d_y = \sum_i \mathbb{I}(x_i \neq y_i)$,
+\[
+p(\rho\mid\boldsymbol{x},\boldsymbol{y})
+\propto \rho^{a_\rho + d_y-1}(1-\rho)^{b_\rho + P-d_y-1}\,\mathbb{I}(0<\rho<1/2),
+\]
+una $\textsf{Beta}(a_\rho + d_y,\ b_\rho + P - d_y)$ truncada en $(0,1/2)$. Se
+muestrea por inversión: $u\sim\textsf{U}(0,F(1/2))$ y $\rho = F^{-1}(u)$, con
+$F$ la función de distribución de la Beta.
+
+\textbf{Condicional de $\beta$.} Es proporcional a
+$p(\beta)\,e^{\beta S(\boldsymbol{x})}/Z(\beta)$: contiene $Z(\beta)$, que es
+intratable, de modo que no se puede aplicar un Metropolis--Hastings ordinario.
+
+\subsection{El algoritmo de intercambio}
+
+El algoritmo de intercambio \cite{murray2006} propone
+$\beta^* = \beta+\varepsilon$, $\varepsilon\sim\textsf{N}(0,\delta^2)$
+(rechazando $\beta^*\le 0$), genera una imagen auxiliar
+$\boldsymbol{x}^*\sim p(\boldsymbol{x}\mid\beta^*)$ con el Ising puro (sin usar
+$\boldsymbol{y}$) y acepta con
+\[
+\alpha = \min\Big\{1,\ \frac{p(\beta^*)}{p(\beta)}\exp\big[(\beta^*-\beta)\{S(\boldsymbol{x}) - S(\boldsymbol{x}^*)\}\big]\Big\}.
+\]
+
+\begin{idea}[Por qué desaparece $Z(\beta)$]
+El cociente de Metropolis--Hastings en
+el espacio ampliado $(\beta,\boldsymbol{x}^*)$ es
+\[
+\frac{p(\beta^*)}{p(\beta)}\cdot
+\frac{e^{\beta^* S(\boldsymbol{x})}/Z(\beta^*)}{e^{\beta S(\boldsymbol{x})}/Z(\beta)}\cdot
+\frac{e^{\beta S(\boldsymbol{x}^*)}/Z(\beta)}{e^{\beta^* S(\boldsymbol{x}^*)}/Z(\beta^*)},
+\]
+y las constantes $Z(\beta)$ y $Z(\beta^*)$ se cancelan exactamente. El algoritmo
+deja invariante la posterior de $\beta$ siempre que $\boldsymbol{x}^*$ sea una
+muestra exacta de $p(\boldsymbol{x}\mid\beta^*)$.
+\end{idea}
+
+\textbf{Aproximación con $K$ barridos.} No existe un muestreador exacto
+práctico del Ising de este tamaño, así que $\boldsymbol{x}^*$ se obtiene con
+$K=25$ barridos de Gibbs del Ising puro, arrancando en caliente desde el estado
+actual de $\boldsymbol{x}$ (que está cerca del equilibrio con $\beta^*$, porque
+$\delta$ es pequeño). Con $K$ finito el algoritmo es una aproximación del
+intercambio exacto y tiene un sesgo conocido, que se cuantifica en la
+Sección~\ref{sec:k50}.
+
+\subsection{Implementación}
+
+\begin{itemize}
+  \item \textbf{Estructura espacial dispersa}: $\mathbf{A}$ se guarda dispersa y
+        $S(\boldsymbol{x})=\tfrac12\boldsymbol{x}^\mathsf{T}\mathbf{A}\boldsymbol{x}$
+        se calcula con un solo producto.
+  \item \textbf{Barrido por tablero de ajedrez} (Sección~\ref{sec:tablero}):
+        para cada color se calcula
+        $\eta_i = 2\beta\sum_{j\in N_i}x_j + y_i\log\frac{1-\rho}{\rho}$ con
+        un producto disperso y se muestrean todos los píxeles del color a la
+        vez. El código verifica que ningún color tenga aristas internas. Sin
+        el término de $\boldsymbol{y}$, la misma función genera la imagen
+        auxiliar $\boldsymbol{x}^*$.
+  \item \textbf{Bucle principal}: en cada iteración se actualizan
+        $\boldsymbol{x}$, $\rho$ y $\beta$, en ese orden. Tras el calentamiento
+        se acumulan los conteos de $\mathbb{I}(X_i=+1)$ para estimar
+        $\hat\pi_i = \Prob(X_i=+1\mid\boldsymbol{y})$ y se guarda una cadena de
+        píxeles adelgazada (1 de cada 10, en bytes) para los diagnósticos por
+        píxel.
+  \item \textbf{Costo}: el paso de $\beta$ domina, porque cada propuesta cuesta
+        $K$ barridos completos de la imagen.
+\end{itemize}
+
+\textbf{Restauración.} La regla MAP marginal asigna $\hat x_i=+1$ si
+$\hat\pi_i\ge 0.5$. La precisión se mide globalmente, en regiones homogéneas y en
+bordes (un píxel es de borde si alguno de sus vecinos verdaderos tiene otro
+estado; son el 9.0\,\% de la imagen). El MSE, la SNR y la PSNR se calculan en
+escala $\{0,1\}$ usando $1-\hat\pi_i$, la media posterior, que es el estimador
+de Bayes bajo pérdida cuadrática.
+
+\subsection{Elección de hiperparámetros y ajustes del algoritmo}
+\label{sec:just-32}
+
+Se distinguen tres niveles: los \textbf{parámetros}
+$(\boldsymbol{x},\beta,\rho)$ no se eligen, se estiman; los
+\textbf{hiperparámetros} se fijan antes de ver los datos; los \textbf{ajustes
+del algoritmo} se eligen con diagnósticos y no cambian el modelo.
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.17\textwidth}
+                  >{\raggedright\arraybackslash}p{0.20\textwidth}
+                  >{\raggedright\arraybackslash}p{0.53\textwidth}}
+  \caption{Hiperparámetros y ajustes del modelo de Ising.}\label{tab:ajustes-32}\\
+  \toprule
+  Elemento & Valor & Justificación \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Elemento & Valor & Justificación \\
+  \midrule
+  \endhead
+  $\beta\sim\textsf{G}(a_\beta,b_\beta)$ & $\textsf{G}(2,4)$ (tasa) &
+    Media 0.5, DE 0.35, moda 0.25; $\Prob(\beta>\beta_c)\approx0.47$. Neutral
+    respecto a la transición de fase (ver abajo). \\
+  $\rho\sim\textsf{Beta}(a_\rho,b_\rho)$ & $\textsf{Beta}(1,1)$ truncada &
+    Uniforme en $(0,1/2)$: ningún nivel de ruido se favorece \textit{a priori}. \\
+  Iteraciones $B$ & 5\,000 por cadena &
+    15\,000 muestras combinadas dejan los CVMC de $\beta$ y $\rho$ en
+    0.07--0.17\,\%, muy por debajo del criterio del 5\,\%. \\
+  Cadenas & 4, con arranques dispersos &
+    $\beta\in\{0.5,0.30,0.70,0.90\}$, $\rho\in\{0.10,0.03,0.25,0.35\}$ y
+    $\boldsymbol{x}\in\{\boldsymbol{y},\ 30\,\%\text{ invertido},\ -\boldsymbol{y},\ \text{aleatoria}\}$:
+    si las cadenas no convergieran entre sí, el $\widehat R$ lo detectaría. \\
+  Calentamiento & 1\,250 por cadena (25\,\%) &
+    Descarta el tránsito desde cada arranque y coincide con el período de
+    adaptación. \\
+  $\delta$ (escala de propuesta de $\beta$) & $\delta_0=0.02$, adaptativa &
+    Cada 50 iteraciones del calentamiento: $\times1.15$ si la aceptación
+    supera 34\,\%, $\times0.90$ si baja de 26\,\% (blanco 30\,\%). Valores
+    finales entre 0.011 y 0.025 según cadena y escenario. \\
+  Adaptación & solo en el calentamiento &
+    Adaptar durante toda la cadena rompería la invariancia de la
+    posterior. \\
+  $K$ & 25, arranque en caliente &
+    Compromiso entre costo (cada propuesta cuesta $K$ barridos) y sesgo
+    (Sección~\ref{sec:k50}). \\
+  Adelgazamiento de píxeles & 10 &
+    375 estados por píxel y cadena ($\approx25$~MB por escenario) bastan para
+    $\hat\pi_i$, cuantiles y $n_{\text{eff}}$ por píxel. \\
+  Semillas & \texttt{2026+k} por escenario, \texttt{+1000j} por cadena &
+    Las cuatro cadenas ven la misma $\boldsymbol{y}$ y son reproducibles. \\
+  \bottomrule
+\end{longtable}
+
+\textbf{Por qué $\beta\sim\textsf{G}(2,4)$.} La referencia teórica es el punto
+crítico del Ising 2D en la rejilla cuadrada,
+$\beta_c=\frac12\log(1+\sqrt2)\approx 0.441$: por debajo el campo es casi ruido
+y por encima forma regiones homogéneas con bordes nítidos, como una silueta. La
+$\textsf{G}(2,4)$ pone su media (0.5) justo por encima de $\beta_c$ pero reparte
+cerca de la mitad de la probabilidad a cada lado, de modo que no excluye ningún
+régimen, y tiene densidad nula en $\beta=0$. La DE posterior de $\beta$
+($\approx0.011$) es unas 30 veces menor que la previa (0.35): la verosimilitud
+domina.
+
+\textbf{Por qué $\rho\sim\textsf{Beta}(1,1)$ truncada.} La truncación la
+prescribe el caso y es necesaria para la identificabilidad. Dentro de
+$(0,1/2)$ la $\textsf{Beta}(1,1)$ es la uniforme, y los conteos previos
+$a_\rho=b_\rho=1$ son despreciables frente a $P=16\,384$.
+
+\subsection{Resultados}
+
+\begin{table}[H]
+  \centering
+  \caption{Ising por nivel de contaminación (4 cadenas $\times$ 5\,000
+           iteraciones, calentamiento 1\,250; 15\,000 muestras combinadas).}
+  \label{tab:ising-niveles}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{cccccccc}
+    \toprule
+    $\rho_0$ & $\hat\beta$ & $\hat\rho$ & Acept. $\beta$ & Contaminada & MAP & MSE & SNR \\
+             &             &            & (\%)           & (\% correctos) & (\% correctos) & & (dB) \\
+    \midrule
+    0.05 & 0.5869 & 0.0379 & 27.5 & 95.01 & 99.43 & 0.00612 & 20.39 \\
+    0.10 & 0.5489 & 0.0841 & 29.8 & 89.78 & 98.75 & 0.01104 & 17.83 \\
+    0.20 & 0.5125 & 0.1811 & 29.9 & 79.64 & 97.87 & 0.01833 & 15.63 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Resumen posterior y diagnóstico de $\beta$ y $\rho$ (criterio: CVMC $<5\,\%$).}
+  \label{tab:diagnostico-beta-rho}
+  \small
+  \begin{tabular}{cclllrl}
+    \toprule
+    $\rho_0$ & Parámetro & Media & DE & $n_{\text{eff}}$ & CVMC (\%) & IC 95\,\% \\
+    \midrule
+    0.05 & $\beta$ & 0.58693 & 0.01368 & 416   & 0.114 & $[0.5622,\ 0.6151]$ \\
+    0.05 & $\rho$  & 0.03786 & 0.00222 & 1\,168 & 0.171 & $[0.0337,\ 0.0423]$ \\
+    0.10 & $\beta$ & 0.54888 & 0.01127 & 349   & 0.110 & $[0.5279,\ 0.5728]$ \\
+    0.10 & $\rho$  & 0.08406 & 0.00311 & 1\,026 & 0.116 & $[0.0780,\ 0.0901]$ \\
+    0.20 & $\beta$ & 0.51253 & 0.00985 & 319   & 0.108 & $[0.4942,\ 0.5335]$ \\
+    0.20 & $\rho$  & 0.18110 & 0.00420 & 1\,098 & 0.070 & $[0.1728,\ 0.1893]$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Precisión (\% de píxeles correctos) por tipo de región y volteos
+           reales frente a los implícitos en $\hat\rho$ ($P\hat\rho$).}
+  \label{tab:precision-regiones}
+  \small
+  \begin{tabular}{ccccccc}
+    \toprule
+    $\rho_0$ & Volteos reales & Volteos en $\hat\rho$ & Contaminada & MAP global & Homogéneas & Bordes \\
+    \midrule
+    0.05 & 818   & $\approx$ 620   & 95.01 & 99.43 & 99.77 & 96.00 \\
+    0.10 & 1\,674 & $\approx$ 1\,377 & 89.78 & 98.75 & 99.69 & 89.30 \\
+    0.20 & 3\,336 & $\approx$ 2\,967 & 79.64 & 97.87 & 99.40 & 82.38 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{3.2/panel_rho_0.10.png}
+  \caption{Ising con $\rho_0 = 0.10$: trazas y ACF de $\beta$ y $\rho$, imágenes
+           original, contaminada y restaurada (MAP), y mapa de $\hat\pi_i$.}
+  \label{fig:ising-panel}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{3.2/comparacion_ruidos.png}
+  \caption{Restauración del Ising en los tres niveles de ruido.}
+  \label{fig:ising-comp}
+\end{figure}
+
+\begin{clave}[Resultados principales del modelo de Ising]
+\begin{itemize}
+  \item La regla MAP recupera el \textbf{97.9--99.4\,\%} de los píxeles y elimina
+        el \textbf{88--90\,\%} de los errores en los tres niveles de ruido.
+  \item Las regiones homogéneas quedan casi perfectas ($>99.3\,\%$); los errores
+        se concentran en los bordes (82--96\,\%).
+  \item $\Prob(\beta>\beta_c\mid\boldsymbol{y})=1$: la imagen latente está en la
+        fase de regiones homogéneas.
+\end{itemize}
+\end{clave}
+
+\textbf{Calidad de la restauración.} En los tres niveles la proporción de
+errores se reduce en torno al 88--90\,\%: de 5.0\,\% a 0.6\,\%, de 10.2\,\% a
+1.2\,\% y de 20.4\,\% a 2.1\,\%. Las regiones homogéneas se recuperan casi
+perfectamente ($>99.3\,\%$); los errores se concentran en los bordes, cuya
+precisión baja de 96\,\% a 82\,\% al pasar de $\rho_0=0.05$ a $0.20$, y en
+detalles finos como las patas.
+
+\textbf{Incertidumbre de la clasificación.} El MAP no distingue un píxel
+decidido ($\hat\pi_i=0.99$) de uno dudoso ($\hat\pi_i=0.51$). Los píxeles
+ambiguos ($\hat\pi_i\in[0.4,0.6]$) son solo el 0.6--1.4\,\% del total, pero
+\textbf{concentran el 22--32\,\% de los errores} del MAP: su precisión es
+46--78\,\%, frente a más del 98\,\% en el resto. El mapa de $\hat\pi_i$
+(Figura~\ref{fig:ising-panel}) funciona como mapa de fiabilidad.
+
+\textbf{Influencia de $\beta$.} Las tres medias posteriores (0.51--0.59) están
+por encima de $\beta_c$, coherente con una imagen de grandes regiones
+homogéneas, y $\hat\beta$ disminuye al aumentar el ruido. Un $\beta$ grande
+limpia mejor las regiones homogéneas pero redondea esquinas y borra detalles de
+un píxel de ancho.
+
+\begin{hallazgo}[Hallazgo: $\rho$ se subestima]
+$\rho$ se subestima en los tres niveles y el
+IC~95\,\% no contiene el valor simulado. Parte de los píxeles contaminados
+(dos vecinos volteados a la vez, o un volteo junto a un borde) son
+indistinguibles de estructura real: el modelo los incorpora a $\boldsymbol{x}$
+y $d_y$ queda por debajo del número real de volteos (Tabla~\ref{tab:precision-regiones}).
+Es una limitación de la previa de Ising de primer orden, a la que puede sumarse
+el sesgo del intercambio con $K$ finito; no es un error de implementación.
+\end{hallazgo}
+
+\subsection{Diagnósticos de convergencia}
+\label{sec:conv-32}
+
+El criterio CVMC $<5\,\%$ garantiza que la media posterior está bien
+calculada, pero no que las cadenas hayan recorrido toda la posterior. Por eso se
+calculó, sobre las cuatro cadenas, una batería de tests: el $\widehat R$ de
+Gelman--Rubin en su versión por rangos \cite{vehtari2021} (umbral $<1.01$), el
+ESS \textit{bulk} y \textit{tail}, el test de estacionariedad de
+Heidelberger--Welch, el número de iteraciones que pide Raftery--Lewis para el
+cuantil 2.5\,\% y el $z$ de Geweke. Los tres últimos se calculan por cadena y
+se reporta la peor.
+
+\begin{table}[H]
+  \centering
+  \caption{Tests de convergencia de $\beta$ y $\rho$ (15\,000 muestras de 4 cadenas).}
+  \label{tab:conv-32}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{clrrrrrrr}
+    \toprule
+    $\rho_0$ & Parám. & $\widehat R$ rangos & ESS bulk & ESS tail & Geweke $z$ & HW $p$ & Raftery $N$ & ACF(1) \\
+    \midrule
+    0.05 & $\beta$ & 1.007 & 419   & 934   & 2.00  & 0.151  & 8\,814  & 0.95 \\
+    0.05 & $\rho$  & 1.003 & 1\,168 & 3\,101 & 1.50  & 0.109  & 1\,632  & 0.53 \\
+    0.10 & $\beta$ & \textbf{1.015} & 356   & 708   & $\mathbf{-2.41}$ & \textbf{0.001}  & 12\,718 & 0.95 \\
+    0.10 & $\rho$  & 1.007 & 1\,027 & 2\,546 & $\mathbf{-3.14}$ & \textbf{0.0002} & 1\,040  & 0.52 \\
+    0.20 & $\beta$ & \textbf{1.012} & 318   & 785   & $-1.37$ & 0.155  & 11\,712 & 0.96 \\
+    0.20 & $\rho$  & 1.004 & 1\,097 & 3\,575 & $-1.14$ & 0.142  & 893    & 0.49 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{verificacion/convergencia_3.2_0.10.png}
+  \caption{Trazas por segmento y ACF de $\beta$ y $\rho$ ($\rho_0=0.10$).}
+\end{figure}
+
+\begin{advertencia}[Observación: la mezcla fina de $\beta$]
+Raftery--Lewis se cumple en las seis combinaciones (pide como
+máximo 12\,718 de las 15\,000 muestras disponibles) y las medias e intervalos
+son estables. La mezcla fina de $\beta$ sigue siendo lenta: su ACF de retardo 1
+es 0.95, su ESS es de 318--419 y su $\widehat R$ por rangos supera ligeramente
+1.01 en dos escenarios. Los fallos de Geweke y de Heidelberger--Welch se
+concentran en la peor cadena del escenario $\rho_0=0.10$, lo que indica un
+transitorio algo más largo que el calentamiento en esa cadena.
+\end{advertencia}
+
+\subsection{Verificación bayesiana}
+
+\textbf{Probabilidades posteriores de contrastes.} En los tres escenarios,
+$\Prob(\beta>\beta_c\mid\boldsymbol{y})=1$ y
+$\Prob(\rho<\rho_0\mid\boldsymbol{y})=1$. La primera dice que es seguro a
+posteriori que la imagen latente está en la fase de regiones homogéneas; la
+segunda confirma en lenguaje probabilístico la subestimación de $\rho$.
+
+\textbf{Sensibilidad a la previa.} El escenario $\rho_0=0.10$ se volvió a
+correr con la misma semilla de ruido y cinco previas para $\beta$ (base
+$\textsf{G}(2,4)$, débil $\textsf{G}(1,2)$, informativa $\textsf{G}(4,8)$,
+Jeffreys e información unitaria). La media posterior de $\beta$ varía entre
+0.5507 y 0.5516 (un rango de unas dos décimas de DE), la de $\rho$ entre
+0.08605 y 0.08623, el MSE entre 0.00958 y 0.00964 y la precisión MAP entre
+98.91\,\% y 98.93\,\%. Ninguna conclusión depende de la previa.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{verificacion/sensibilidad_ising_previas.png}
+  \caption{Densidades posteriores de $\beta$ y $\rho$ bajo cinco previas ($\rho_0=0.10$).}
+\end{figure}
+
+\textbf{Sensibilidad a $K$.}
+\label{sec:k50}
+El escenario $\rho_0=0.10$ se repitió con $K=50$ (2 cadenas de 5\,000). La
+media de $\beta$ baja un 3.6\,\% (0.5489 $\to$ 0.5289), en la dirección del
+sesgo esperado; $\hat\rho$ pasa de 0.0841 a 0.0808, el MSE sube de 0.0110 a
+0.0127 y la precisión MAP casi no cambia (98.75\,\% $\to$ 98.55\,\%), mientras
+el costo por cadena casi se duplica. El sesgo de $K$ afecta sobre todo al valor
+absoluto de $\beta$ y no a las conclusiones, por lo que se mantuvo $K=25$.
+
+\textbf{Lo que no aplica.} La verosimilitud marginal
+$p(\boldsymbol{y}\mid\beta,\rho)$ requiere $Z(\beta)$, de modo que la traza de la
+log-verosimilitud, el DIC y el WAIC no se pueden calcular de forma directa. El
+chequeo predictivo posterior exigiría simular campos de Ising completos por
+réplica y queda como extensión.
+
+\subsection{Limitaciones}
+
+\begin{enumerate}
+  \item \textbf{Intercambio aproximado}: con $K$ finito la cadena de $\beta$ no es
+        exacta (sesgo de 3.6\,\% entre $K=25$ y $K=50$).
+  \item \textbf{Mezcla lenta de $\beta$}: alargar cada cadena (por ejemplo a
+        10\,000 iteraciones) y usar un calentamiento de 1\,500--2\,000
+        iteraciones resolvería los dos $\widehat R$ y los fallos de
+        Geweke y de Heidelberger--Welch de la peor cadena.
+  \item \textbf{Costo}: el Gibbs de un sitio mezcla mal cerca de $\beta_c$ y en
+        imágenes grandes. Serían preferibles algoritmos de clústeres
+        (Swendsen--Wang) o la pseudo-verosimilitud de \cite{besag1974}.
+  \item \textbf{Modelo}: un único $\beta$ isótropo trata igual todas las
+        direcciones y regiones; vecindades de segundo orden o un $\beta$
+        variable en el espacio preservarían mejor esquinas y detalles finos.
+\end{enumerate}
+
+%======================================================================
+\section{Escala de grises: modelo gaussiano espacial}
+\label{sec:33}
+%======================================================================
+
+\subsection{Modelo}
+
+\begin{align*}
+Y_i \mid X_i, \sigma^2 &\stackrel{\text{ind}}{\sim} \textsf{N}(X_i, \sigma^2),\\
+p(\boldsymbol{x}\mid\mu,\tau,\lambda)
+&= \frac{|\mathbf{Q}|^{1/2}}{(2\pi)^{P/2}}
+\exp\Big\{-\frac{\tau}{2}\sum_{i=1}^P (x_i-\mu)^2
+- \frac{\lambda}{2}\sum_{i\sim j}(x_i-x_j)^2\Big\},
+\qquad \mathbf{Q} = \tau\mathbf{I} + \lambda\mathbf{L},\\
+\sigma^2 &\sim \textsf{IG}(a_\sigma,b_\sigma),\quad
+\mu \sim \textsf{N}(m_\mu, s_\mu^2),\quad
+\tau \sim \textsf{G}(a_\tau,b_\tau),\quad
+\lambda \sim \textsf{G}(a_\lambda,b_\lambda).
+\end{align*}
+
+Por la Proposición~\ref{prp:lap}, la previa es
+$\boldsymbol{x}\sim\textsf{N}_P(\mu\mathbf{1},\mathbf{Q}^{-1})$: $\mu$ es la
+intensidad de referencia, $\tau$ la concentración alrededor de ella y $\lambda$
+la suavidad espacial. Como $\mathbf{L}\mathbf{1}=\mathbf{0}$, sin $\tau>0$ la
+previa sería impropia (GMRF intrínseco). La matriz $\mathbf{Q}$ es dispersa: la
+condicional de $x_i$ dado el resto depende solo de sus vecinos.
+
+\textbf{Grafo acíclico dirigido.} La Figura~\ref{fig:dag-33} muestra la
+estructura del modelo con la convención de la Sección~\ref{sec:dag-32}. La matriz
+de precisión $\mathbf{Q}$ es un nodo determinista que combina $\tau$, $\lambda$ y
+la Laplaciana. La factorización es
+\[
+p(\boldsymbol{y},\boldsymbol{x},\mu,\tau,\lambda,\sigma^2)
+= p(\boldsymbol{y}\mid\boldsymbol{x},\sigma^2)\,
+  p(\boldsymbol{x}\mid\mu,\tau,\lambda)\,p(\mu)\,p(\tau)\,p(\lambda)\,p(\sigma^2).
+\]
+El grafo muestra que $\sigma^2$ es el único parámetro conectado directamente con
+los datos, y que $\mu$, $\tau$ y $\lambda$ solo se informan a través de
+$\boldsymbol{X}$. Por eso $\tau$ y $\lambda$ comparten en su condicional el factor
+$|\mathbf{Q}|^{1/2}$ y se actualizan juntos. Como en el Ising,
+$\boldsymbol{X}$ es un nodo vectorial con dependencia de Markov interna no
+dirigida.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[dag, x=1cm, y=1cm]
+    % Nivel 1: hiperparámetros (uno por cuadro) y estructura fija
+    \node[hyp] (h1) at (0,4.5)    {$m_\mu$};
+    \node[hyp] (h2) at (1.5,4.5)  {$s_\mu^2$};
+    \node[hyp] (h3) at (3,4.5)    {$a_\tau$};
+    \node[hyp] (h4) at (4.5,4.5)  {$b_\tau$};
+    \node[hyp] (h5) at (6,4.5)    {$a_\lambda$};
+    \node[hyp] (h6) at (7.5,4.5)  {$b_\lambda$};
+    \node[fij] (L)  at (9,4.5)    {$\mathbf{L}$};
+    \node[hyp] (h7) at (10.5,4.5) {$a_\sigma$};
+    \node[hyp] (h8) at (12,4.5)   {$b_\sigma$};
+    % Nivel 2: parámetros
+    \node[rv]  (m)  at (0.75,3)   {$\mu$};
+    \node[rv]  (t)  at (3.75,3)   {$\tau$};
+    \node[rv]  (l)  at (6.75,3)   {$\lambda$};
+    \node[rv]  (s)  at (11.25,3)  {$\sigma^2$};
+    % Nivel 3: matriz de precisión (nodo determinista)
+    \node[det] (Q)  at (6.3,1.6) {$\mathbf{Q}=\tau\mathbf{I}+\lambda\mathbf{L}$};
+    % Nivel 4: imagen latente
+    \node[rv]  (x)  at (4,0.1)    {$\boldsymbol{X}$};
+    % Nivel 5: datos
+    \node[obs] (y)  at (4,-1.4)   {$\boldsymbol{Y}$};
+    \path (h1) edge (m)  (h2) edge (m)
+          (h3) edge (t)  (h4) edge (t)
+          (h5) edge (l)  (h6) edge (l)
+          (h7) edge (s)  (h8) edge (s)
+          (t)  edge (Q)  (l)  edge (Q)  (L) edge (Q)
+          (m)  edge (x)  (Q)  edge (x)
+          (x)  edge (y)  (s)  edge (y);
+  \end{tikzpicture}
+  \caption{DAG del GMRF en escala de grises.}
+  \label{fig:dag-33}
+\end{figure}
+
+\textbf{Interpretación.} Para parámetros fijos,
+\[
+-2\log p(\boldsymbol{x}\mid\boldsymbol{y},\theta)=\frac{1}{\sigma^2}\|\boldsymbol{y}-\boldsymbol{x}\|^2+\tau\|\boldsymbol{x}-\mu\mathbf{1}\|^2+\lambda\,\boldsymbol{x}^\mathsf{T}\mathbf{L}\boldsymbol{x}+\text{cte},
+\]
+un problema de mínimos cuadrados penalizados (regularización de Tikhonov). La
+media posterior es
+$(\sigma^{-2}\mathbf{I}+\mathbf{Q})^{-1}(\sigma^{-2}\boldsymbol{y}+\tau\mu\mathbf{1})$
+y, en la base de vectores propios de $\mathbf{L}$, filtra cada frecuencia $w_k$
+con ganancia
+\[
+g_k=\frac{1}{1+\sigma^2\tau+\sigma^2\lambda w_k}:
+\]
+un \textbf{filtro de Wiener} pasa-bajas cuya fuerza depende del producto
+$\sigma^2\lambda$. Además, la covarianza posterior
+$(\sigma^{-2}\mathbf{I}+\mathbf{Q})^{-1}$ no depende de $\boldsymbol{y}$.
+
+\subsection{Condicionales completas}
+
+\textbf{Condicional de $X_i$.} Recolectando los términos en $x_i$ y completando
+el cuadrado, $X_i\mid\text{resto} \sim \textsf{N}(m_i, v_i)$ con
+\[
+\boxed{\ v_i = \Big(\frac{1}{\sigma^2} + \tau + \lambda d_i\Big)^{-1},\qquad
+m_i = v_i\Big(\frac{y_i}{\sigma^2} + \tau\mu + \lambda\sum_{j\in N_i} x_j\Big).\ }
+\]
+La media es un promedio ponderado entre la observación (peso $\sigma^{-2}$), la
+referencia global (peso $\tau$) y la suma de los vecinos (peso $\lambda$). Como
+$v_i$ solo depende de $d_i\in\{2,3,4\}$, la actualización por tablero de
+ajedrez es completamente vectorizada.
+
+\textbf{Condicional de $\sigma^2$.}
+\[
+\sigma^2\mid\cdot \sim \textsf{IG}\Big(a_\sigma + \tfrac{P}{2},\ b_\sigma + \tfrac12\textstyle\sum_i (y_i-x_i)^2\Big).
+\]
+
+\textbf{Condicional de $\mu$.}
+\[
+\mu\mid\cdot \sim \textsf{N}\big(v_\mu(\tau\textstyle\sum_i x_i + m_\mu/s_\mu^2),\ v_\mu\big),
+\qquad v_\mu = (\tau P + 1/s_\mu^2)^{-1}.
+\]
+
+\textbf{Condicionales de $\tau$ y $\lambda$.} No son conjugadas porque
+contienen $|\mathbf{Q}|^{1/2}$:
+\[
+p(\tau,\lambda\mid\cdot) \propto \tau^{a_\tau-1}e^{-b_\tau\tau}\,\lambda^{a_\lambda-1}e^{-b_\lambda\lambda}\,|\mathbf{Q}|^{1/2}\,e^{-\frac12(\tau\,\mathrm{SS}_\mu + \lambda\,\mathrm{SS}_d)},
+\]
+con $\mathrm{SS}_\mu = \sum_i (x_i - \mu)^2$ y
+$\mathrm{SS}_d = \boldsymbol{x}^\mathsf{T}\mathbf{L}\boldsymbol{x}$. El
+determinante es esencial: sin él, la condicional de $\lambda$ sería una
+$\textsf{G}(a_\lambda, b_\lambda + \mathrm{SS}_d/2)$ y $\lambda$ colapsaría
+hacia cero. Como $|\mathbf{Q}|^{1/2}=\prod_k(\tau+\lambda w_k)^{1/2}$ crece aproximadamente como $\lambda^{(P-1)/2}$ cuando $\tau\ll\lambda w_k$,
+es el término que permite a los datos fijar $\lambda$
+($\hat\lambda\approx(P-1)/\mathrm{SS}_d$).
+
+\subsection{Metropolis--Hastings conjunto para $(\tau,\lambda)$}
+
+$\tau$ y $\lambda$ se actualizan juntos, en escala logarítmica
+$\boldsymbol{\eta}=(\log\tau,\log\lambda)$, con una propuesta normal bivariada.
+La densidad objetivo incluye el jacobiano:
+\[
+\log p(\boldsymbol\eta\mid\cdot) = a_\tau\eta_1 + a_\lambda\eta_2 - b_\tau e^{\eta_1} -
+b_\lambda e^{\eta_2} + \tfrac12\log|\mathbf{Q}| - \tfrac12(e^{\eta_1}\mathrm{SS}_\mu + e^{\eta_2}\mathrm{SS}_d).
+\]
+Hay tres razones para el paso conjunto: (i) ambos parámetros controlan
+$\mathbf{Q}$ y sus posteriores están correlacionadas; con dos pasos separados la
+aceptación quedaba desbalanceada (80\,\% para $\tau$, 4\,\% para $\lambda$) y
+la mezcla era pobre; (ii) la covarianza adaptativa de la propuesta sigue la
+cresta de la posterior; (iii) exige una sola evaluación de $\log|\mathbf{Q}|$
+por iteración.
+
+\subsection{Cálculo de $\log|\mathbf{Q}|$ sin inversas}
+\label{sec:logdet}
+
+Se implementaron dos métodos exactos, que el código compara al inicio de cada
+corrida (coinciden a $10^{-8}$ relativo):
+\begin{enumerate}
+  \item \textbf{Cholesky disperso}: el patrón de $\tau\mathbf{I}+\lambda\mathbf{L}$
+        no cambia con $(\tau,\lambda)$, así que la permutación de reducción de
+        relleno se calcula una vez y en cada propuesta solo se hace la
+        factorización numérica ($\approx0.13$~s por evaluación).
+  \item \textbf{Espectral}: por la Proposición~\ref{prp:lap},
+        $\log|\mathbf{Q}| = \sum_{k,\ell}\log(\tau + \lambda w_{k\ell})$, que
+        cuesta $O(P)$ ($\approx0.0006$~s).
+\end{enumerate}
+Las cadenas finales usan el método espectral, que da exactamente la misma
+inferencia y es unas 200 veces más rápido.
+
+\subsection{Elección de hiperparámetros y ajustes del algoritmo}
+\label{sec:just-33}
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.17\textwidth}
+                  >{\raggedright\arraybackslash}p{0.22\textwidth}
+                  >{\raggedright\arraybackslash}p{0.51\textwidth}}
+  \caption{Hiperparámetros y ajustes del GMRF en escala de grises.}\label{tab:ajustes-33}\\
+  \toprule
+  Elemento & Valor & Justificación \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Elemento & Valor & Justificación \\
+  \midrule
+  \endhead
+  $\sigma^2$ & $\textsf{IG}(2,\,0.01)$ &
+    $\E[\sigma^2]=0.01$, el nivel de ruido principal; $a_\sigma=2$ es la forma
+    mínima con media finita y deja cola derecha pesada (varianza previa
+    infinita). \\
+  $\mu$ & $\textsf{N}(0.5,\,0.5^2)$ &
+    Cubre $[0,1]$ a $\pm1$ DE sin preferir ningún nivel de gris. \\
+  $\tau$ & $\textsf{G}(1,\,0.05)$ &
+    Exponencial con moda en 0 y media 20: no penaliza imágenes poco
+    concentradas alrededor de $\mu$, como son las imágenes naturales. \\
+  $\lambda$ & $\textsf{G}(2,\,0.1)$ &
+    Moda 10, media 20, DE 14: refleja que siempre hay algo de suavidad sin ser
+    informativa. \\
+  $B$ / calentamiento & 24\,000 / 2\,000 &
+    Con $B=6\,000$ el CVMC de $\tau$ quedaba en 5.1--6.5\,\%; con 24\,000 el
+    peor CVMC es 3.27\,\%. \\
+  Propuesta de $(\tau,\lambda)$ & MH conjunto en escala log, normal bivariada &
+    Escala inicial 0.5, ajustada cada 25 iteraciones con
+    $s\leftarrow s\exp\{1.5(\alpha-0.30)\}$ recortado a $\times[0.5,2]$;
+    covarianza estimada cada 50 iteraciones con los últimos 100 estados,
+    normalizada para que su diagonal promedie 1, lo que separa dirección y escala. \\
+  Adaptación & solo en el calentamiento & Preserva la invariancia de la posterior. \\
+  Inicialización & $\boldsymbol{x}=\boldsymbol{y}$, $\mu=\bar y$, $\sigma^2=0.01$, $\tau=1$, $\lambda=10$ &
+    Arranque informado. Dos inicializaciones opuestas de $\sigma^2$ (0.0025 y
+    0.0003) convergen al mismo lugar. \\
+  Adelgazamiento & 20 & 1\,100 estados por píxel ($\approx143$~MB por escenario). \\
+  $\log|\mathbf{Q}|$ & espectral & Exacto y validado contra Cholesky (Sección~\ref{sec:logdet}). \\
+  Semillas & \texttt{2026+100k} & Reproducibilidad por escenario. \\
+  \bottomrule
+\end{longtable}
+
+\subsection{Resultados}
+
+\begin{table}[H]
+  \centering
+  \caption{GMRF en escala de grises: estimaciones y calidad de la restauración
+           ($B = 24\,000$, calentamiento 2\,000).}
+  \label{tab:gmrf-resultados}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{rrrrrrrrrr}
+    \toprule
+    $\sigma_0$ & $\hat\mu$ & $\hat\tau$ & $\hat\lambda$ & $\hat\sigma^2$ & $\sigma_0^2$
+      & MSE cont. $\to$ rest. & Reducción & Cobertura & Acept. MH \\
+               &           &            &               &                &
+      &                       &           & IC 95 (\%) & (\%) \\
+    \midrule
+    0.05 & 0.5054 & 0.0022 & 46.80 & 0.00027 & 0.0025 & 0.00242 $\to$ 0.00220 & 9\,\%  & 49.3 & 25.4 \\
+    0.10 & 0.5065 & 0.0025 & 32.25 & 0.00529 & 0.0100 & 0.00998 $\to$ 0.00446 & 55\,\% & 90.7 & 52.9 \\
+    0.20 & 0.5065 & 0.0026 & 27.35 & 0.03309 & 0.0400 & 0.03960 $\to$ 0.00623 & 84\,\% & 97.4 & 11.4 \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Resumen posterior de $\mu$, $\tau$, $\lambda$ y $\sigma^2$ (todos con CVMC $<5\,\%$).}
+  \label{tab:gmrf-diagnostico}
+  \small
+  \begin{tabular}{rlrrrrl}
+    \toprule
+    $\sigma_0$ & Parámetro & Media & DE & $n_{\text{eff}}$ & CVMC (\%) & IC 95\,\% \\
+    \midrule
+    0.05 & $\mu$      & 0.50537  & 0.21600 & 22\,000 & 0.288 & $[0.0547,\ 0.9485]$ \\
+    0.05 & $\tau$     & 0.00223  & 0.00203 & 2\,272  & 1.903 & $[0.00014,\ 0.00762]$ \\
+    0.05 & $\lambda$  & 46.79667 & 0.55799 & 1\,447  & 0.031 & $[45.723,\ 47.905]$ \\
+    0.05 & $\sigma^2$ & 0.00027  & 0.00003 & 116    & 1.009 & $[0.00022,\ 0.00033]$ \\
+    \midrule
+    0.10 & $\mu$      & 0.50646  & 0.21235 & 22\,010 & 0.283 & $[0.0614,\ 0.9471]$ \\
+    0.10 & $\tau$     & 0.00253  & 0.00234 & 2\,241  & 1.955 & $[0.00011,\ 0.00880]$ \\
+    0.10 & $\lambda$  & 32.24850 & 0.98556 & 245    & 0.195 & $[30.382,\ 34.199]$ \\
+    0.10 & $\sigma^2$ & 0.00529  & 0.00026 & 246    & 0.308 & $[0.00479,\ 0.00579]$ \\
+    \midrule
+    0.20 & $\mu$      & 0.50649  & 0.21170 & 22\,703 & 0.277 & $[0.0695,\ 0.9550]$ \\
+    0.20 & $\tau$     & 0.00265  & 0.00256 & 875    & 3.266 & $[0.00011,\ 0.00956]$ \\
+    0.20 & $\lambda$  & 27.34697 & 1.42457 & 77     & 0.593 & $[24.557,\ 30.146]$ \\
+    0.20 & $\sigma^2$ & 0.03309  & 0.00071 & 184    & 0.159 & $[0.03168,\ 0.03447]$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{3.3/panel_grises_0.10.png}
+  \caption{GMRF en grises con $\sigma_0 = 0.10$: original, contaminada, restaurada
+           (media posterior) y DE posterior por píxel.}
+  \label{fig:gris-panel}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{3.3/comparacion_grises.png}
+  \caption{Restauración del GMRF en grises en los tres niveles de ruido.}
+  \label{fig:gris-comp}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{3.3/hist_params_0.10.png}
+  \caption{Histogramas posteriores de los parámetros ($\sigma_0 = 0.10$); la
+           línea roja marca el $\sigma^2$ real.}
+\end{figure}
+
+\begin{clave}[Resultado: la ganancia depende del ruido]
+Con los valores estimados, el filtro de
+Wiener (Tabla~\ref{tab:wiener}) casi no suaviza con $\sigma_0=0.05$: deja pasar
+el 91\,\% de la frecuencia más alta y cada píxel restaurado es en un 95\,\% su
+propia observación, por eso el MSE solo baja un 9\,\%. Con $\sigma_0=0.20$ la
+frecuencia más alta se reduce al 12\,\% y el MSE baja un 84\,\%. Aunque
+$\hat\lambda$ baja con el ruido (las muestras de $\boldsymbol{x}$ son más
+rugosas), el suavizado efectivo $\sigma^2\lambda$ sube de 0.013 a 0.905.
+\end{clave}
+
+\begin{table}[H]
+  \centering
+  \caption{Fuerza efectiva del suavizado.}
+  \label{tab:wiener}
+  \begin{tabular}{rrrrr}
+    \toprule
+    $\sigma_0$ & $\hat\lambda$ & $\hat\sigma^2\hat\lambda$ & Ganancia en $w=8$ & Peso de $y_i$ en $m_i$ ($d_i=4$) \\
+    \midrule
+    0.05 & 46.8 & 0.013 & 0.91 & 0.95 \\
+    0.10 & 32.2 & 0.171 & 0.42 & 0.59 \\
+    0.20 & 27.3 & 0.905 & 0.12 & 0.22 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{hallazgo}[Hallazgo: confusión entre ruido y textura]
+$\hat\sigma^2$ subestima $\sigma_0^2$ en los tres niveles: es el 11\,\% del
+valor real con poco ruido y el 83\,\% con mucho. Integrando $\boldsymbol{x}$,
+$\boldsymbol{Y}\sim\textsf{N}_P(\mu\mathbf{1},\mathbf{Q}^{-1}+\sigma^2\mathbf{I})$
+y, en la base de frecuencias de $\mathbf{L}$,
+$\textsf{Var}(\tilde Y_k)=\sigma^2+(\tau+\lambda w_k)^{-1}$. El modelo reparte la
+varianza de cada frecuencia entre ruido (constante) y campo (decreciente). La
+imagen real tiene en las frecuencias altas textura y bordes que un GMRF de primer
+orden no anticipa, y el modelo absorbe parte del ruido en el campo conservando la
+varianza total: en la frecuencia más alta, $\hat\sigma^2+1/(8\hat\lambda)$ vale
+0.0029, 0.0092 y 0.0377, frente a $\sigma_0^2 = 0.0025$, $0.01$ y $0.04$. Se
+verificó que es una propiedad del modelo y no del muestreador: una cadena
+independiente de 20\,000 iteraciones y dos inicializaciones opuestas llegan a la
+misma región.
+\end{hallazgo}
+
+\textbf{Cobertura e incertidumbre.} La cobertura de los IC~95\,\% por píxel sigue
+al sesgo de $\sigma^2$: con $\sigma_0=0.05$ los intervalos son unas tres veces
+más angostos que el error real y la cobertura es 49\,\% (la posterior es
+demasiado confiada); con $\sigma_0=0.20$ es 97\,\%. El mapa de DE posterior
+(Figura~\ref{fig:gris-panel}) es casi uniforme y solo crece en el marco de la
+imagen, donde los píxeles tienen menos vecinos: la incertidumbre del GMRF depende
+de la geometría del grafo y de los parámetros, no del contenido.
+
+\textbf{Influencia de $\tau$ y $\lambda$.} La penalización cuadrática elimina el
+ruido en las regiones homogéneas (cielo, pasto) pero castiga mucho los saltos
+grandes y \textbf{difumina los bordes} y detalles finos (trípode, edificios). Con
+$\hat\tau\approx0.0025$ la atracción hacia $\mu$ es nula: el modelo descubre que
+la imagen no se concentra alrededor de un nivel de gris y se acerca a un GMRF
+intrínseco, lo que la previa con moda en 0 permite.
+
+\subsection{Diagnósticos de convergencia}
+
+Se aplicó la misma batería que en el Ising; como hay una sola cadena por
+escenario, el $\widehat R$ se calcula partiendo la cadena en cuatro segmentos.
+
+\begin{table}[H]
+  \centering
+  \caption{Tests de convergencia del GMRF en grises (22\,000 muestras tras el calentamiento).}
+  \label{tab:conv-33}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{clrrrrrr}
+    \toprule
+    $\sigma_0$ & Parám. & $\widehat R$ rangos & ESS bulk & ESS tail & Geweke $z$ & HW $p$ & Raftery $N$ \\
+    \midrule
+    0.05 & $\tau$     & 1.00 & 1\,839 & 2\,834 & $-0.38$ & 0.53 & 4\,505 \\
+    0.05 & $\lambda$  & 1.00 & 1\,444 & 2\,767 & 0.69    & 0.06 & 3\,069 \\
+    0.05 & $\sigma^2$ & \textbf{1.03} & 120 & 235 & 0.05 & 0.14 & 21\,791 \\
+    0.10 & $\tau$     & 1.00 & 1\,561 & 1\,765 & 0.94    & 0.33 & 6\,180 \\
+    0.10 & $\lambda$  & 1.00 & 248    & 484    & 0.85    & 0.47 & 11\,116 \\
+    0.10 & $\sigma^2$ & 1.00 & 248    & 784    & 0.86    & 0.39 & 7\,915 \\
+    0.20 & $\tau$     & 1.00 & 741    & 933    & $-0.52$ & 0.61 & 10\,468 \\
+    0.20 & $\lambda$  & 1.00 & 81     & 193    & $-0.43$ & 0.88 & \textbf{34\,381} \\
+    0.20 & $\sigma^2$ & 1.00 & 185    & 563    & $-0.66$ & 0.68 & 5\,706 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+$\mu$ mezcla perfectamente (ESS $\approx22\,000$) y se omite. Geweke y
+Heidelberger--Welch pasan en todos los casos. Solo hay dos alertas: $\sigma^2$
+con $\sigma_0=0.05$ ($\widehat R=1.03$, ACF de retardo 20 igual a 0.82) y
+$\lambda$ con $\sigma_0=0.20$, para cuyo cuantil 2.5\,\% Raftery--Lewis pide
+34\,381 iteraciones. Las medias e intervalos están confirmados; los cuantiles
+extremos de esos dos casos requerirían cadenas más largas.
+
+\subsection{Verificación bayesiana}
+
+\textbf{Log-verosimilitud marginal y DIC.} La verosimilitud marginal
+$\boldsymbol{y}\mid\theta\sim\textsf{N}_P(\mu\mathbf{1},\sigma^2\mathbf{I}+\mathbf{Q}^{-1})$
+tiene forma cerrada y se evalúa en $O(P)$ en la base de vectores propios de
+$\mathbf{L}$. Su traza es estable y sin deriva, y el número efectivo de
+parámetros $p_D$ es 2.3, 3.3 y 3.6 (de 4) para $\sigma_0=0.05$, $0.10$ y
+$0.20$: los datos dominan las previas. Los DIC de escenarios distintos no se
+comparan, porque cada uno tiene su propia realización del ruido.
+
+\textbf{Probabilidades de contrastes.} En los tres escenarios
+$\Prob(\sigma^2<\sigma_0^2\mid\boldsymbol{y})=1$ (la subestimación del ruido es
+segura a posteriori), $\Prob(\tau<0.01\mid\boldsymbol{y})=0.98$--$0.99$ y
+$\Prob(\lambda>20\mid\boldsymbol{y})=1$ (el suavizado espacial está presente con
+certeza).
+
+\textbf{Chequeo predictivo previo.} Se simularon 30 imágenes completas con las
+previas (muestreador GMRF exacto por Cholesky disperso, \cite{rue2005}). Las
+medias simuladas ($[-0.25,1.67]$) cubren de sobra la observada (0.51), pero la
+DE observada (0.29--0.35) queda ligeramente por encima del rango previo
+($[0.10,0.28]$): la previa suaviza algo más que la textura real.
+
+\textbf{Chequeo predictivo posterior.} Con 30 réplicas
+$\boldsymbol{y}^*$ simuladas desde la posterior se calcula
+$\text{ppp}=\Prob\{t(\boldsymbol{y}^*)\le t(\boldsymbol{y})\}$:
+
+\begin{table}[H]
+  \centering
+  \caption{Valores $p$ predictivos posteriores (0.5 = bien calibrado).}
+  \label{tab:ppp-33}
+  \begin{tabular}{rccc}
+    \toprule
+    $\sigma_0$ & Media & DE & Contraste entre vecinos \\
+    \midrule
+    0.05 & 0.60 & \textbf{1.00} & \textbf{0.00} \\
+    0.10 & 0.40 & \textbf{1.00} & \textbf{0.00} \\
+    0.20 & 0.40 & \textbf{1.00} & 0.53 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{advertencia}[Observación: falta de ajuste en el chequeo predictivo]
+El modelo reproduce bien la media, pero ninguna réplica alcanza la DE observada
+(con $\sigma_0=0.10$, réplicas de 0.17--0.24 frente a 0.30) y el contraste local
+solo se ajusta cuando el ruido domina. Sin usar la verdad conocida, el chequeo
+detecta la misma limitación: un suavizado cuadrático con un solo $\lambda$ no
+reproduce a la vez las regiones planas y los bordes fuertes.
+\end{advertencia}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{verificacion/ppp_3.3_0.10.png}
+  \caption{Chequeo predictivo posterior ($\sigma_0=0.10$): distribución de los
+           estadísticos en las réplicas y valor observado.}
+\end{figure}
+
+\textbf{Sensibilidad a la previa.} El escenario $\sigma_0=0.10$ se repitió con
+la misma semilla y cinco variantes de previa:
+
+\begin{table}[H]
+  \centering
+  \caption{Sensibilidad a la previa ($\sigma_0=0.10$).}
+  \label{tab:sens-33}
+  \small
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    Variante & $\hat\mu$ & $\hat\tau$ & $\hat\lambda$ & $\hat\sigma^2$ & MSE & DIC \\
+    \midrule
+    Base        & 0.5065 & 0.00253 & 32.25 & 0.005287 & 0.004460 & $-21\,169.5$ \\
+    Débil       & 0.5061 & 0.00154 & 32.26 & 0.005293 & 0.004457 & $-21\,169.5$ \\
+    Informativa & 0.5071 & 0.01132 & 32.26 & 0.005300 & 0.004455 & $-21\,163.6$ \\
+    Jeffreys    & 0.5048 & 0.00065 & 32.31 & 0.005301 & 0.004451 & $-21\,168.4$ \\
+    Inf. unitaria ($\sigma^2$) & 0.5063 & 0.00254 & 32.49 & 0.005370 & 0.004414 & $-21\,169.4$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+$\mu$, $\lambda$, $\sigma^2$ y el MSE se mueven menos de un 1\,\%; solo $\tau$
+cambia un orden de magnitud, porque es el único parámetro débilmente
+identificado. Las diferencias de DIC son de a lo sumo 6 puntos (la previa
+informativa queda algo peor, coherente con que los datos prefieren $\tau$
+pequeño). Ninguna conclusión cambia; el valor numérico de $\tau$ debe leerse con
+cautela.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{verificacion/sensibilidad_previas.png}
+  \caption{Densidades posteriores bajo las cinco variantes de previa ($\sigma_0=0.10$).}
+\end{figure}
+
+\subsection{Limitaciones}
+
+\begin{enumerate}
+  \item \textbf{Confusión ruido--textura}: el sesgo de $\sigma^2$ es estructural
+        (probabilidad posterior 1 y ppp de la DE igual a 1). Una previa
+        informativa de $\sigma^2$ o estimar el ruido en zonas planas lo
+        reducirían.
+  \item \textbf{Bordes}: la penalización cuadrática los difumina. Previas de
+        Laplace o $t$ sobre las diferencias, o un $\lambda$ variable en el
+        espacio, los preservarían.
+  \item \textbf{Una sola cadena}: falta el $\widehat R$ con cadenas
+        independientes, y las colas de $\lambda$ ($\sigma_0=0.20$) y $\sigma^2$
+        ($\sigma_0=0.05$) piden cadenas más largas.
+  \item \textbf{Propuesta MH}: el código genera el paso con el factor de
+        Cholesky superior en lugar de su traspuesta. La propuesta sigue siendo
+        simétrica, así que el MH es válido, pero su forma no sigue exactamente la
+        covarianza estimada; corregirlo mejoraría la mezcla (la aceptación queda
+        entre 11\,\% y 53\,\% según el escenario).
+  \item \textbf{Sensibilidad} solo en $\sigma_0=0.10$ y ppp con 30 réplicas.
+\end{enumerate}
+
+%======================================================================
+\section{Imagen RGB: modelo gaussiano multivariado}
+\label{sec:34}
+%======================================================================
+
+\subsection{Modelo}
+
+\begin{align*}
+\boldsymbol{Y}_i \mid \boldsymbol{X}_i, \mathbf{\Sigma} &\stackrel{\text{ind}}{\sim} \textsf{N}_3(\boldsymbol{X}_i, \mathbf{\Sigma}),\\
+\boldsymbol{x}\mid\boldsymbol{\mu},\mathbf{\Omega},\lambda
+&\sim \textsf{N}_{3P}\big(\mathbf{1}_P \otimes \boldsymbol{\mu},\ \mathbf{Q}^{-1}\big),
+\qquad \mathbf{Q} = (\mathbf{I}_P + \lambda \mathbf{L}) \otimes \mathbf{\Omega},\\
+\mathbf{\Sigma} &\sim \textsf{IW}_3(\nu_\varepsilon, \mathbf{S}_\varepsilon),\quad
+\boldsymbol{\mu} \sim \textsf{N}_3(\boldsymbol{m}_\mu, \mathbf{V}_\mu),\quad
+\mathbf{\Omega} \sim \textsf{W}_3(\nu_\Omega, \mathbf{S}_\Omega),\quad
+\lambda \sim \textsf{G}(a_\lambda, b_\lambda).
+\end{align*}
+
+El producto de Kronecker modela a la vez la dependencia \textbf{espacial}
+($\lambda\mathbf{L}$) y la dependencia \textbf{entre canales}
+($\mathbf{\Omega}$), suponiendo que son separables. Se usan las convenciones
+\[
+\textsf{W}_p(n,\mathbf{V}):\ p(\mathbf{W})\propto |\mathbf{W}|^{\frac{n-p-1}{2}}e^{-\frac12\operatorname{tr}(\mathbf{V}^{-1}\mathbf{W})},\ \E[\mathbf{W}]=n\mathbf{V};
+\qquad
+\textsf{IW}_p(n,\mathbf{S}):\ \E[\mathbf{\Sigma}]=\frac{\mathbf{S}}{n-p-1}.
+\]
+Por las propiedades del producto de Kronecker,
+$|\mathbf{Q}| = |\mathbf{I}+\lambda\mathbf{L}|^{3}\,|\mathbf{\Omega}|^{P}$ y la
+forma cuadrática de la previa vale $\operatorname{tr}(\mathbf{\Omega}\mathbf{M})$,
+con
+\[
+\mathbf{M} = \sum_i (\boldsymbol{x}_i - \boldsymbol{\mu})(\boldsymbol{x}_i - \boldsymbol{\mu})^\mathsf{T}
++ \lambda\sum_{i\sim j}(\boldsymbol{x}_i - \boldsymbol{x}_j)(\boldsymbol{x}_i - \boldsymbol{x}_j)^\mathsf{T}.
+\]
+
+\textbf{Grafo acíclico dirigido.} La Figura~\ref{fig:dag-34} muestra la
+estructura del modelo con la misma convención. La factorización es
+\[
+p(\boldsymbol{y},\boldsymbol{x},\boldsymbol{\mu},\mathbf{\Omega},\lambda,\mathbf{\Sigma})
+= p(\boldsymbol{y}\mid\boldsymbol{x},\mathbf{\Sigma})\,
+  p(\boldsymbol{x}\mid\boldsymbol{\mu},\mathbf{\Omega},\lambda)\,
+  p(\boldsymbol{\mu})\,p(\mathbf{\Omega})\,p(\lambda)\,p(\mathbf{\Sigma}).
+\]
+La diferencia con el DAG de grises está en el nodo determinista: $\mathbf{\Omega}$
+y $\lambda$ entran en $\mathbf{Q}$ \emph{multiplicándose} (producto de Kronecker),
+lo que anticipa la cresta $(\lambda,\mathbf{\Omega})$ de la
+Sección~\ref{sec:cresta}: el grafo tiene dos padres de $\mathbf{Q}$ que los datos
+solo identifican a través de su producto.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[dag, x=1cm, y=1cm]
+    % Nivel 1: hiperparámetros (uno por cuadro) y estructura fija
+    \node[hyp] (h1) at (0,4.5)    {$\boldsymbol{m}_\mu$};
+    \node[hyp] (h2) at (1.5,4.5)  {$\mathbf{V}_\mu$};
+    \node[hyp] (h3) at (3,4.5)    {$\nu_\Omega$};
+    \node[hyp] (h4) at (4.5,4.5)  {$\mathbf{S}_\Omega$};
+    \node[hyp] (h5) at (6,4.5)    {$a_\lambda$};
+    \node[hyp] (h6) at (7.5,4.5)  {$b_\lambda$};
+    \node[fij] (L)  at (9,4.5)    {$\mathbf{L}$};
+    \node[hyp] (h7) at (10.5,4.5) {$\nu_\varepsilon$};
+    \node[hyp] (h8) at (12,4.5)   {$\mathbf{S}_\varepsilon$};
+    % Nivel 2: parámetros
+    \node[rv]  (m)  at (0.75,3)   {$\boldsymbol{\mu}$};
+    \node[rv]  (t)  at (3.75,3)   {$\mathbf{\Omega}$};
+    \node[rv]  (l)  at (6.75,3)   {$\lambda$};
+    \node[rv]  (s)  at (11.25,3)  {$\mathbf{\Sigma}$};
+    % Nivel 3: matriz de precisión (nodo determinista)
+    \node[det] (Q)  at (5.9,1.6) {$\mathbf{Q}=(\mathbf{I}+\lambda\mathbf{L})\otimes\mathbf{\Omega}$};
+    % Nivel 4: imagen latente
+    \node[rv]  (x)  at (4,0.1)    {$\boldsymbol{X}$};
+    % Nivel 5: datos
+    \node[obs] (y)  at (4,-1.4)   {$\boldsymbol{Y}$};
+    \path (h1) edge (m)  (h2) edge (m)
+          (h3) edge (t)  (h4) edge (t)
+          (h5) edge (l)  (h6) edge (l)
+          (h7) edge (s)  (h8) edge (s)
+          (t)  edge (Q)  (l)  edge (Q)  (L) edge (Q)
+          (m)  edge (x)  (Q)  edge (x)
+          (x)  edge (y)  (s)  edge (y);
+  \end{tikzpicture}
+  \caption{DAG del GMRF multivariado RGB. $\boldsymbol{X},\boldsymbol{Y}\in\mathbb{R}^{3P}$.}
+  \label{fig:dag-34}
+\end{figure}
+
+\subsection{Condicionales completas}
+
+\textbf{Condicional de $\boldsymbol{X}_i\in\mathbb{R}^3$.} El bloque $(i,i)$ de
+$\mathbf{Q}$ es $(1+\lambda d_i)\mathbf{\Omega}$ y los bloques $(i,j)$ con
+$j\in N_i$ son $-\lambda\mathbf{\Omega}$. Usando $\mathbf{L}\mathbf{1}=\mathbf{0}$
+y completando el cuadrado con la verosimilitud,
+\[
+\boxed{\begin{gathered}
+\boldsymbol{X}_i\mid\text{resto} \sim \textsf{N}_3\big(\boldsymbol{\Lambda}_i^{-1}\boldsymbol{h}_i,\ \boldsymbol{\Lambda}_i^{-1}\big),\qquad
+\boldsymbol{\Lambda}_i = \mathbf{\Sigma}^{-1} + (1+\lambda d_i)\mathbf{\Omega},\\
+\boldsymbol{h}_i = \mathbf{\Sigma}^{-1}\boldsymbol{y}_i + \mathbf{\Omega}\big(\boldsymbol{\mu} + \lambda\textstyle\sum_{j\in N_i}\boldsymbol{x}_j\big)
+\end{gathered}}
+\]
+Como $\boldsymbol{\Lambda}_i$ solo depende de $d_i\in\{2,3,4\}$, en cada barrido
+basta factorizar tres matrices $3\times3$, y las normales trivariadas se simulan
+por sustitución hacia atrás con el factor de Cholesky, sin invertir.
+
+\textbf{Condicionales de $\mathbf{\Sigma}$, $\boldsymbol{\mu}$ y $\mathbf{\Omega}$.}
+\begin{align*}
+\mathbf{\Sigma}\mid\text{resto}
+&\sim \textsf{IW}_3\Big(\nu_\varepsilon + P,\ \mathbf{S}_\varepsilon + \sum_i (\boldsymbol{y}_i - \boldsymbol{x}_i)(\boldsymbol{y}_i - \boldsymbol{x}_i)^\mathsf{T}\Big),\\
+\boldsymbol{\mu}\mid\text{resto}
+&\sim \textsf{N}_3\big(\mathbf{V}_n\boldsymbol{m}_n, \mathbf{V}_n\big),\quad
+\mathbf{V}_n = (\mathbf{V}_\mu^{-1} + P\mathbf{\Omega})^{-1},\quad
+\boldsymbol{m}_n = \mathbf{V}_\mu^{-1}\boldsymbol{m}_\mu + \mathbf{\Omega}\textstyle\sum_i \boldsymbol{x}_i,\\
+\mathbf{\Omega}\mid\text{resto}
+&\sim \textsf{W}_3\big(\nu_\Omega + P,\ (\mathbf{S}_\Omega^{-1} + \mathbf{M})^{-1}\big).
+\end{align*}
+La Wishart y la Wishart inversa se simulan con su construcción como suma de productos externos de normales,
+implementada sin paquetes externos para controlar la convención. La validación
+contra la verdad simulada detectó un error en la primera versión (se pasaba
+$\mathbf{V}^{-1}$ en lugar de $\mathbf{V}$, lo que producía
+$\hat{\mathbf{\Omega}}\approx165\,000\,\mathbf{I}$), que se corrigió antes de las
+corridas finales.
+
+\textbf{Condicional de $\lambda$.}
+\[
+p(\lambda\mid\cdot) \propto \lambda^{a_\lambda-1}e^{-b_\lambda\lambda}\,
+|\mathbf{I} + \lambda\mathbf{L}|^{3/2}\,
+\exp\Big\{-\frac{\lambda}{2}\sum_{i\sim j}(\boldsymbol{x}_i - \boldsymbol{x}_j)^\mathsf{T}\mathbf{\Omega}(\boldsymbol{x}_i - \boldsymbol{x}_j)\Big\},
+\]
+no conjugada por el determinante, cuyo papel es el mismo que en la
+Sección~\ref{sec:33}. Se muestrea con MH en escala $\log\lambda$, con
+$\log|\mathbf{I}+\lambda\mathbf{L}|$ calculado de forma espectral y la misma
+regla adaptativa que en grises.
+
+\subsection{La cresta $(\lambda,\mathbf{\Omega})$}
+\label{sec:cresta}
+
+Para las frecuencias con $\lambda w_k\gg1$,
+$(1+\lambda w_k)\mathbf{\Omega}\approx w_k(\lambda\mathbf{\Omega})$, que
+\textbf{solo depende del producto} $\lambda\mathbf{\Omega}$: multiplicar
+$\lambda$ por $c$ y dividir $\mathbf{\Omega}$ entre $c$ no cambia esas
+frecuencias. Solo las frecuencias con $\hat\lambda w_k<1$ informan sobre
+$\lambda$ y $\mathbf{\Omega}$ por separado, y con $\hat\lambda\approx500$ son
+apenas 4--6 de 16\,384. En consecuencia, $\lambda\mathbf{\Omega}$ (que determina
+la restauración) está bien estimado, pero $\lambda$ y $\mathbf{\Omega}$ por
+separado tienen una posterior alargada a lo largo de la cresta, y el muestreador,
+que alterna un $\mathbf{\Omega}$ exacto dado $\lambda$ y un $\lambda$ muy
+concentrado dado $\mathbf{\Omega}$, avanza por ella con pasos diminutos. Por eso
+$\hat\lambda$ es grande (300--600): la razón $1/\lambda$ cumple el papel de
+$\tau/\lambda$ en grises, que los datos llevan casi a cero, y la previa la frena.
+
+\subsection{Elección de hiperparámetros y ajustes del algoritmo}
+\label{sec:just-34}
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.17\textwidth}
+                  >{\raggedright\arraybackslash}p{0.22\textwidth}
+                  >{\raggedright\arraybackslash}p{0.51\textwidth}}
+  \caption{Hiperparámetros y ajustes del GMRF multivariado.}\label{tab:ajustes-34}\\
+  \toprule
+  Elemento & Valor & Justificación \\
+  \midrule
+  \endfirsthead
+  \toprule
+  Elemento & Valor & Justificación \\
+  \midrule
+  \endhead
+  $\mathbf{\Sigma}$ & $\textsf{IW}_3(6,\,0.01\mathbf{I})$ &
+    $\nu_\varepsilon=6>p+1$: media finita con pocos grados de libertad (previa
+    débil); $\E[\mathbf{\Sigma}]=0.005\,\mathbf{I}$, en la escala de los
+    $\sigma_0^2$. Escala esférica: la correlación del ruido entre canales no se
+    presupone. \\
+  $\boldsymbol{\mu}$ & $\textsf{N}_3(0.5\cdot\mathbf{1},\,0.25\mathbf{I})$ &
+    Análogo trivariado de grises: cubre $[0,1]$ en cada canal, sin correlación
+    previa. \\
+  $\mathbf{\Omega}$ & $\textsf{W}_3(5,\,0.1\mathbf{I})$ &
+    $\E[\mathbf{\Omega}]=\nu_\Omega\mathbf{S}_\Omega=0.5\,\mathbf{I}$, en la
+    escala de las posteriores (entradas 0.1--0.65); $\nu_\Omega$ apenas por
+    encima del mínimo. \\
+  $\lambda$ & $\textsf{G}(2,\,0.1)$ &
+    Igual que en grises. La precisión espacial efectiva es
+    $\lambda\mathbf{\Omega}$, de modo que $\hat\lambda\approx300$--$580$ con
+    $\mathbf{\Omega}\approx0.1$--$0.65$ es una regularización comparable a la de
+    grises. \\
+  $B$ / calentamiento & 24\,000 / 2\,000 &
+    El peor CVMC es 3.02\,\% ($\lambda$ con $\sigma_0=0.10$). \\
+  Propuesta de $\lambda$ & MH en $\log\lambda$, escala adaptativa &
+    Misma regla que en grises (blanco 30\,\%); $\mathbf{\Omega}$ se muestrea de
+    forma exacta, así que no se usa un bloque MH. \\
+  Inicialización & $\mathbf{X}=\mathbf{Y}$, $\boldsymbol{\mu}=\bar{\boldsymbol{y}}$, $\mathbf{\Sigma}=0.01\mathbf{I}$, $\mathbf{\Omega}=10\mathbf{I}$, $\lambda=10$ &
+    Arranque informado; el calentamiento elimina su influencia. \\
+  Adelgazamiento & 40 & Tres canales: 550 estados por píxel y canal ($\approx216$~MB). \\
+  Semillas & \texttt{2026+100k} & Reproducibilidad por escenario. \\
+  \bottomrule
+\end{longtable}
+
+\subsection{Resultados}
+
+\begin{table}[H]
+  \centering
+  \caption{GMRF multivariado: calidad de la restauración global y por canal ($B=24\,000$).}
+  \label{tab:rgb-resultados}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{rrrrllll}
+    \toprule
+    $\sigma_0$ & $\hat\lambda$ & MSE cont. $\to$ rest. & Reducción & SNR global (dB)
+      & MSE (R, G, B) & SNR (R, G, B) & Cobertura (R, G, B) \\
+    \midrule
+    0.05 & 580.1 & 0.00248 $\to$ 0.00158 & 36\,\% & 20.84 $\to$ 22.78
+      & (0.0019, 0.0011, 0.0018) & (23.3, 23.8, 21.2) & (57.5, 77.2, 59.0)\,\% \\
+    0.10 & 509.0 & 0.01004 $\to$ 0.00427 & 57\,\% & 14.76 $\to$ 18.48
+      & (0.0045, 0.0038, 0.0045) & (19.6, 18.4, 17.1) & (79.4, 57.5, 72.1)\,\% \\
+    0.20 & 336.5 & 0.03965 $\to$ 0.01214 & 69\,\% & 8.80 $\to$ 13.93
+      & (0.0117, 0.0116, 0.0132) & (15.4, 13.5, 12.5) & (83.2, 66.3, 74.8)\,\% \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Resumen posterior de los 16 parámetros escalares ($\sigma_0 = 0.10$).}
+  \label{tab:rgb-diagnostico}
+  \small
+  \begin{tabular}{lrrrrl}
+    \toprule
+    Parámetro & Media & DE & $n_{\text{eff}}$ & CVMC (\%) & IC 95\,\% \\
+    \midrule
+    $\mu_R$ & 0.55634 & 0.03672 & 22\,000 & 0.044 & $[0.4835,\ 0.6275]$ \\
+    $\mu_G$ & 0.41682 & 0.03512 & 22\,000 & 0.057 & $[0.3481,\ 0.4855]$ \\
+    $\mu_B$ & 0.37935 & 0.03718 & 22\,000 & 0.066 & $[0.3061,\ 0.4524]$ \\
+    \midrule
+    $\Sigma_{11}$ & 0.00485    & 0.00018 & 175 & 0.281 & $[0.00449,\ 0.00520]$ \\
+    $\Sigma_{21}$ & $-0.00265$ & 0.00010 & 228 & 0.258 & $[-0.00285,\ -0.00245]$ \\
+    $\Sigma_{31}$ & $-0.00176$ & 0.00012 & 421 & 0.320 & $[-0.00198,\ -0.00153]$ \\
+    $\Sigma_{22}$ & 0.00641    & 0.00016 & 123 & 0.227 & $[0.00611,\ 0.00673]$ \\
+    $\Sigma_{32}$ & $-0.00352$ & 0.00010 & 158 & 0.234 & $[-0.00371,\ -0.00331]$ \\
+    $\Sigma_{33}$ & 0.00541    & 0.00018 & 173 & 0.247 & $[0.00506,\ 0.00576]$ \\
+    \midrule
+    $\Omega_{11}$ & 0.15754    & 0.01765 & 54  & 1.523 & $[0.1235,\ 0.1911]$ \\
+    $\Omega_{21}$ & $-0.23020$ & 0.03022 & 83  & 1.440 & $[-0.2929,\ -0.1751]$ \\
+    $\Omega_{31}$ & 0.10050    & 0.01672 & 109 & 1.591 & $[0.0710,\ 0.1371]$ \\
+    $\Omega_{22}$ & 0.65291    & 0.08375 & 59  & 1.669 & $[0.5008,\ 0.8256]$ \\
+    $\Omega_{32}$ & $-0.42102$ & 0.05601 & 61  & 1.697 & $[-0.5377,\ -0.3222]$ \\
+    $\Omega_{33}$ & 0.34537    & 0.04363 & 58  & 1.654 & $[0.2676,\ 0.4347]$ \\
+    \midrule
+    $\lambda$ & 508.99 & 55.27 & 13 & 3.015 & $[428.04,\ 635.13]$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{3.4/panel_rgb_0.10.png}
+  \caption{GMRF RGB con $\sigma_0 = 0.10$: original, contaminada, restaurada y DE posterior.}
+  \label{fig:rgb-panel}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{3.4/comparacion_rgb.png}
+  \caption{Restauración del GMRF multivariado en los tres niveles de ruido.}
+  \label{fig:rgb-comp}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{3.4/diag_lambda_0.10.png}
+  \caption{Traza y ACF de $\lambda$ ($\sigma_0 = 0.10$): la mezcla lenta a lo
+           largo de la cresta $(\lambda,\mathbf{\Omega})$.}
+\end{figure}
+
+\textbf{Calidad por canal.} Los tres canales se restauran de forma pareja; el
+verde tiene el menor MSE y el azul la menor SNR (su intensidad media, 0.379, es la
+más baja, así que el mismo error pesa más en relación con la señal).
+
+\textbf{$\mathbf{\Sigma}$ frente a la verdad: el ruido de brillo se confunde con
+la imagen.} La diagonal de $\hat{\mathbf{\Sigma}}$ subestima $\sigma_0^2$ y
+aparecen correlaciones \textbf{negativas} entre canales, aunque el ruido simulado
+es independiente. Los valores y vectores propios lo explican
+(Tabla~\ref{tab:sigma-eig}): el vector propio del menor valor propio es casi
+$(1,1,1)/\sqrt3$, la dirección de \textbf{brillo}, en la que el modelo estima una
+varianza del ruido de 0.00027 cuando la real es 0.01 (97\,\% de subestimación).
+En las dos direcciones de \textbf{color}, con $\sigma_0=0.10$ y $0.20$, los valores
+propios están cerca del real.
+
+\begin{table}[H]
+  \centering
+  \caption{Descomposición espectral de $\hat{\mathbf{\Sigma}}$.}
+  \label{tab:sigma-eig}
+  \begin{tabular}{rllr}
+    \toprule
+    $\sigma_0$ & Valores propios de $\hat{\mathbf{\Sigma}}$ & Vector propio del menor & $\sigma_0^2$ \\
+    \midrule
+    0.05 & 0.00212, 0.00040, \textbf{0.00018} & $(0.49,\,0.56,\,0.66)$ & 0.0025 \\
+    0.10 & 0.00967, 0.00673, \textbf{0.00027} & $(0.56,\,0.58,\,0.59)$ & 0.0100 \\
+    0.20 & 0.03904, 0.03448, \textbf{0.00562} & $(0.55,\,0.57,\,0.61)$ & 0.0400 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+La dirección de menor precisión de $\hat{\mathbf{\Omega}}$ (mayor variabilidad del
+campo) también es la de brillo, y las correlaciones del campo implícitas en
+$\hat{\mathbf{\Omega}}^{-1}$ ($r_{RG}=0.80$, $r_{RB}=0.64$, $r_{GB}=0.92$) son muy
+parecidas a las de la imagen original (0.84, 0.72, 0.96): el modelo aprendió que en
+una fotografía los canales varían juntos. Por eso el \textbf{ruido de color} se
+identifica como ruido y se elimina, mientras que el \textbf{ruido de brillo}, que
+se parece a la variación real, se confunde con textura y queda en $\boldsymbol{x}$.
+Los residuos casi sin componente de brillo tienen componentes negativamente
+correlacionadas, lo que explica el signo de las covarianzas de
+$\hat{\mathbf{\Sigma}}$. Es la confusión ruido--textura de grises, ahora en una
+sola dirección del espacio de color. También explica por qué, con poco ruido, el
+RGB mejora más que el gris (36\,\% frente a 9\,\%): dos de las tres direcciones del
+ruido son de color y se eliminan bien.
+
+\begin{hallazgo}[Hallazgo: ruido cromático frente a ruido de brillo]
+El modelo aprende de los datos que los tres canales varían juntos. Por eso
+distingue el ruido \textbf{cromático} (que la imagen real casi nunca produce) y
+lo elimina, pero confunde el ruido de \textbf{brillo} con textura: en esa
+dirección subestima la varianza del ruido en un 97\,\%. Esto explica a la vez las
+correlaciones negativas de $\hat{\mathbf{\Sigma}}$, la baja cobertura y la ventaja
+del RGB sobre el gris con poco ruido.
+\end{hallazgo}
+
+\textbf{Cobertura e incertidumbre.} La cobertura de los IC~95\,\% queda en
+57--83\,\%, por debajo del nominal en todos los canales: en la dirección de brillo
+el modelo cree que casi no hay ruido. Como en grises, la DE posterior es casi
+uniforme y solo crece en el marco de la imagen.
+
+\textbf{Influencia de $\lambda$ y $\mathbf{\Omega}$.} La suavidad efectiva la fija
+$\hat\lambda\hat{\mathbf{\Omega}}$ (diagonal $(80,\,332,\,176)$ con
+$\sigma_0=0.10$): limpia el fondo y el traje y difumina los bordes del casco, la
+bandera y el rostro. $\hat\lambda$ baja con el ruido (580 $\to$ 509 $\to$ 336)
+por la misma razón que en grises.
+
+\subsection{Diagnósticos de convergencia}
+
+\begin{table}[H]
+  \centering
+  \caption{Tests de convergencia por bloque (22\,000 muestras, una cadena). Se
+           reporta el máximo de $\widehat R$, el mínimo de ESS y el máximo de
+           iteraciones pedidas por Raftery--Lewis dentro de cada bloque.}
+  \label{tab:conv-34}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{clrrrl}
+    \toprule
+    $\sigma_0$ & Bloque & $\widehat R$ rangos & ESS bulk & ESS tail & Raftery $N$ (cumplidos) \\
+    \midrule
+    0.05 & $\boldsymbol\mu$     & 1.00 & 21\,938 & 21\,276 & 604 (3/3) \\
+    0.05 & $\lambda$            & \textbf{1.09} & \textbf{26} & 45 & 45\,572 (0/1) \\
+    0.05 & $\mathbf{\Sigma}$    & 1.06 & 84 & 187 & 30\,277 (4/6) \\
+    0.05 & $\mathbf{\Omega}$    & 1.06 & 52 & 84 & 30\,814 (3/6) \\
+    0.10 & $\boldsymbol\mu$     & 1.00 & 22\,000 & 20\,132 & 604 (3/3) \\
+    0.10 & $\lambda$            & \textbf{1.05} & \textbf{21} & 101 & 20\,323 (1/1) \\
+    0.10 & $\mathbf{\Sigma}$    & 1.02 & 123 & 335 & 19\,824 (6/6) \\
+    0.10 & $\mathbf{\Omega}$    & 1.03 & 53 & 151 & 23\,792 (4/6) \\
+    0.20 & $\boldsymbol\mu$     & 1.00 & 21\,609 & 21\,537 & 614 (3/3) \\
+    0.20 & $\lambda$            & \textbf{1.18} & \textbf{14} & 45 & 52\,346 (0/1) \\
+    0.20 & $\mathbf{\Sigma}$    & 1.02 & 94 & 323 & 11\,376 (6/6) \\
+    0.20 & $\mathbf{\Omega}$    & 1.09 & 58 & 98 & 49\,343 (1/6) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{advertencia}[Observación: convergencia de $\lambda$ y $\mathbf{\Omega}$]
+$\boldsymbol{\mu}$ está perfectamente estabilizado y $\mathbf{\Sigma}$ queda en
+$\widehat R\le1.06$. La alerta está donde la anticipa la
+Sección~\ref{sec:cresta}: $\lambda$ supera el umbral en los tres escenarios
+(1.05--1.18), tiene apenas 14--26 muestras efectivas de 22\,000 y Raftery--Lewis
+le pide hasta 52\,000 iteraciones; $\mathbf{\Omega}$ hereda parte de esa
+lentitud. Geweke queda fuera de $\pm1.96$ en 6 de 48 parámetros, casi todos en el
+límite, y Heidelberger--Welch rechaza la estacionariedad solo en $\Sigma_{31}$ con
+$\sigma_0=0.05$. Las medias de la imagen, $\boldsymbol\mu$ y $\mathbf{\Sigma}$
+son fiables; los cuantiles de $\lambda$ y $\mathbf{\Omega}$, no.
+\end{advertencia}
+
+\subsection{Verificación bayesiana}
+
+\textbf{Log-verosimilitud marginal y DIC.} Por la estructura separable, la
+verosimilitud marginal se reduce a bloques $3\times3$ por frecuencia y se evalúa
+en $O(P)$. La traza es estable y $p_D$ vale 12.2, 12.6 y 13.8 (de 16 escalares):
+los datos dominan, aunque menos que en grises, porque la cresta deja cierta
+dependencia de la previa.
+
+\textbf{Probabilidades de contrastes.}
+$\Prob(\Sigma_{cc}<\sigma_0^2\mid\boldsymbol{y})=1$ en los tres canales y escenarios
+(la subestimación del ruido es segura a posteriori).
+$\Prob(\lambda>400\mid\boldsymbol{y})$ pasa de 1 con ruido bajo y medio a 0.045 con
+ruido alto: el suavizado se afloja cuando hay más ruido.
+
+\textbf{Chequeos predictivos.} Las previas cubren las escalas observadas de media,
+DE y contraste local (chequeo previo). En el chequeo posterior, la media se
+reproduce bien (ppp 0.53--0.60), pero la DE (ppp $=1.00$) y el contraste local
+(ppp $=0.00$) fallan en los tres escenarios, el mismo patrón que en grises y algo
+más marcado.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{verificacion/ppp_3.4_0.10.png}
+  \caption{Chequeo predictivo posterior del modelo RGB ($\sigma_0=0.10$).}
+\end{figure}
+
+\subsection{Limitaciones}
+
+\begin{enumerate}
+  \item \textbf{Cresta $(\lambda,\mathbf{\Omega})$}: reparametrizar como
+        $\mathbf{Q}=(\kappa\mathbf{I}+\mathbf{L})\otimes\mathbf{\Psi}$ con
+        $\mathbf{\Psi}=\lambda\mathbf{\Omega}$ y $\kappa=1/\lambda$ separaría la
+        parte bien identificada de la que no lo está. Una alternativa es un paso
+        que proponga $\lambda e^{\varepsilon}$ y $\mathbf{\Omega}e^{-\varepsilon}$
+        a la vez (con jacobiano $e^{-6\varepsilon}$).
+  \item \textbf{Confusión de brillo}: una previa más informativa para
+        $\mathbf{\Sigma}$, o estimar el ruido en una zona plana.
+  \item \textbf{Separabilidad}: un solo $\lambda$ y una sola $\mathbf{\Omega}$
+        para toda la imagen son supuestos fuertes; modelos no separables (un
+        $\lambda$ por canal, coregionalización) serían más flexibles.
+  \item \textbf{Bordes}: la penalización cuadrática los difumina.
+  \item \textbf{Pendientes}: varias cadenas independientes, cadenas más largas para
+        $\lambda$ y sensibilidad a la previa (solo se corrió en grises e Ising).
+\end{enumerate}
+
+%======================================================================
+\section{Discusión}
+\label{sec:discusion}
+%======================================================================
+
+\subsection{Tabla comparativa global}
+
+\begin{table}[H]
+  \centering
+  \caption{Desempeño de los tres modelos. $n_{\text{eff}}$ mínimo sobre
+           parámetros escalares y píxeles; CVMC medio sobre los parámetros
+           escalares. La precisión solo aplica al modelo binario.}
+  \label{tab:comparacion-modelos}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{llrrrrrrr}
+    \toprule
+    Modelo & Ruido & Tiempo (min) & $n_{\text{eff}}$ mín. & CVMC (\%) & MSE
+      & SNR (dB) & PSNR (dB) & Precisión (\%) \\
+    \midrule
+    Ising       & $\rho_0 = 0.05$   & 38.3  & 230 & 0.14 & 0.00612 & 20.39 & 22.13 & 99.43 \\
+    Ising       & $\rho_0 = 0.10$   & 31.7  & 194 & 0.11 & 0.01104 & 17.83 & 19.57 & 98.75 \\
+    Ising       & $\rho_0 = 0.20$   & 352.7 & 176 & 0.09 & 0.01833 & 15.63 & 17.37 & 97.87 \\
+    \midrule
+    GMRF grises & $\sigma_0 = 0.05$ & 4.0   & 116 & 0.16 & 0.00220 & 21.85 & 26.57 & --- \\
+    GMRF grises & $\sigma_0 = 0.10$ & 4.7   & 245 & 0.24 & 0.00446 & 18.78 & 23.51 & --- \\
+    GMRF grises & $\sigma_0 = 0.20$ & 6.5   & 77  & 0.34 & 0.00623 & 17.33 & 22.06 & --- \\
+    \midrule
+    GMRF RGB    & $\sigma_0 = 0.05$ & 24.0  & 26  & 0.82 & 0.00158 & 22.78 & 28.01 & --- \\
+    GMRF RGB    & $\sigma_0 = 0.10$ & 24.7  & 13  & 1.28 & 0.00427 & 18.48 & 23.70 & --- \\
+    GMRF RGB    & $\sigma_0 = 0.20$ & 209.8 & 14  & 1.03 & 0.01214 & 13.93 & 19.16 & --- \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+\begin{advertencia}[Lectura de la tabla]
+\begin{itemize}
+  \item \textbf{Los MSE no son comparables entre modelos}: en el Ising se calcula
+        en escala $\{0,1\}$ con $1-\hat\pi_i$, en los GMRF sobre intensidades
+        continuas, y las imágenes son distintas. Lo comparable es la
+        \textbf{mejora relativa} frente a la imagen contaminada
+        (Tabla~\ref{tab:mejora}).
+  \item \textbf{Los tiempos dependen de la carga de la máquina}: el Ising hace el
+        mismo trabajo en los tres escenarios; los 352.7 minutos de
+        $\rho_0=0.20$ (y los 209.8 del RGB con $\sigma_0=0.20$) se deben a un
+        episodio de contención de memoria, no al algoritmo. Lo relevante es el
+        orden de magnitud: el GMRF de grises es el más barato y el Ising el más
+        caro por iteración.
+\end{itemize}
+\end{advertencia}
+
+\begin{table}[H]
+  \centering
+  \caption{Mejora relativa frente a la imagen contaminada.}
+  \label{tab:mejora}
+  \begin{tabular}{lrrr}
+    \toprule
+    Modelo & Ruido bajo & Ruido medio & Ruido alto \\
+    \midrule
+    Ising (reducción de errores de clasificación) & 89\,\% & 88\,\% & 90\,\% \\
+    GMRF grises (reducción del MSE)               & 9\,\%  & 55\,\% & 84\,\% \\
+    GMRF RGB (reducción del MSE)                  & 36\,\% & 57\,\% & 69\,\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Papel de la dependencia espacial}
+
+La dependencia espacial es lo que hace posible la restauración: sin ella
+($\beta=0$ o $\lambda=0$) cada píxel solo tendría su propia observación y la mejor
+estimación sería la imagen contaminada. Es una \textbf{suposición de
+regularización de la previa} (segmentación en el Ising, suavidad en los GMRF), no
+un hallazgo empírico, y sus parámetros se interpretan dentro del modelo simulado.
+
+\begin{table}[H]
+  \centering
+  \caption{Comportamiento de las dos familias de previas.}
+  \label{tab:bordes}
+  \small
+  \begin{tabular}{>{\raggedright\arraybackslash}p{0.18\textwidth}
+                  >{\raggedright\arraybackslash}p{0.36\textwidth}
+                  >{\raggedright\arraybackslash}p{0.36\textwidth}}
+    \toprule
+    Aspecto & Ising & GMRF (grises y RGB) \\
+    \midrule
+    Regiones homogéneas & casi perfectas & ruido eliminado casi por completo \\
+    Bordes & \textbf{preservados}: cada arista discordante cuesta $2\beta$ sea
+      cual sea el contraste & \textbf{difuminados}: $(x_i-x_j)^2$ crece con el
+      cuadrado del salto \\
+    Detalles finos & se pierden los de 1--2 píxeles & se pierden al aumentar el ruido \\
+    Colores & --- & se preservan: $\mathbf{\Omega}$ hace variar los canales juntos
+      y elimina el ruido cromático \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+El parámetro de dependencia responde al ruido de forma coherente: $\hat\beta$ baja
+de 0.59 a 0.51 y $\hat\lambda$ de 47 a 27 (grises), pero en los GMRF lo que
+determina cuánto se suaviza es $\sigma^2\lambda$, que sube de 0.013 a 0.905: con
+más ruido, más suavizado.
+
+\subsection{Efecto del ruido en la incertidumbre}
+
+\begin{itemize}
+  \item \textbf{Ising}: los píxeles inciertos ($\hat\pi_i\approx\tfrac12$) están
+        en el contorno de la silueta y en los detalles finos; la incertidumbre
+        depende del contenido. Los píxeles ambiguos (0.6--1.4\,\%) concentran el
+        22--32\,\% de los errores.
+  \item \textbf{GMRF}: la DE posterior no depende de $\boldsymbol{y}$, solo de la
+        geometría del grafo y de los parámetros; crece en el marco de la imagen.
+  \item En ambos casos la incertidumbre \textbf{crece con el ruido}, pero en los
+        GMRF está \textbf{mal calibrada} con poco ruido (cobertura de 49\,\% en
+        grises y 57--77\,\% en RGB) porque el modelo subestima la varianza del
+        ruido: $\Prob(\sigma^2<\sigma_0^2\mid\boldsymbol{y})=1$ y
+        $\Prob(\Sigma_{cc}<\sigma_0^2\mid\boldsymbol{y})=1$. El Ising subestima
+        $\rho$ por la misma razón de fondo: parte del ruido es indistinguible de
+        la estructura.
+\end{itemize}
+
+\subsection{Comparación de los modelos}
+
+\begin{enumerate}
+  \item El Ising es el que mejor restaura en términos relativos y el único que
+        preserva bordes: su previa encaja con una silueta de dos regiones.
+  \item Los GMRF son más versátiles (intensidades continuas, colores) y más
+        baratos por iteración, pero su penalización cuadrática difumina los bordes
+        y su varianza del ruido se confunde con la textura.
+  \item El modelo RGB aprovecha la correlación entre canales para separar el ruido
+        de color, lo que mejora mucho el caso de ruido bajo frente al gris.
+\end{enumerate}
+
+Son comparaciones de comportamiento, no un contraste estadístico: cada modelo se
+aplica a una imagen distinta y no comparten verosimilitud.
+
+\subsection{Ventajas y limitaciones del enfoque MCMC}
+
+\textbf{Ventajas.} Inferencia completa (medias, DE, intervalos por píxel y mapas
+de incertidumbre), propagación de la incertidumbre de los parámetros a la
+restauración, condicionales derivadas de forma sistemática y mayoritariamente
+conjugadas, y actualización vectorizada gracias al tablero de ajedrez.
+
+\textbf{Limitaciones.} El punto débil de los tres modelos son los parámetros
+globales que dependen de toda la imagen (Tabla~\ref{tab:lento}). Todas las cadenas
+cumplen el criterio CVMC $<5\,\%$, pero eso solo asegura la precisión de las
+medias. Los tests adicionales confirman la convergencia del GMRF de grises, dejan
+la mezcla fina de $\beta$ en el Ising casi resuelta con cuatro cadenas, y en el RGB
+confirman $\boldsymbol{\mu}$ y $\mathbf{\Sigma}$ pero no $\lambda$ ni
+$\mathbf{\Omega}$. Además, el costo crece rápido con la resolución, el intercambio
+depende de $K$ finito y la comparación con el DIC no está disponible para el Ising.
+
+\begin{table}[H]
+  \centering
+  \caption{Parámetro más lento de cada modelo.}
+  \label{tab:lento}
+  \small
+  \begin{tabular}{llll}
+    \toprule
+    Modelo & Parámetro & $n_{\text{eff}}$ & Causa \\
+    \midrule
+    Ising  & $\beta$ & 319--416 de 15\,000 & pasos pequeños; cada paso simula una imagen auxiliar \\
+    Grises & $\lambda$, $\sigma^2$ & 77--1\,447 de 22\,000 & dependen de toda la imagen \\
+    RGB    & $\lambda$ & 13--26 de 22\,000 & cresta $(\lambda,\mathbf{\Omega})$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{clave}[Robustez de las conclusiones]
+La sensibilidad a cinco previas (Ising y
+grises) no cambia ninguna conclusión, el $p_D$ de los GMRF muestra que los datos
+dominan las previas, y los chequeos predictivos detectan, sin usar la verdad
+conocida, las mismas limitaciones que revela la comparación con ella.
+\end{clave}
+
+%======================================================================
+\section{Conclusiones}
+\label{sec:conclusiones}
+%======================================================================
+
+\begin{clave}[Síntesis]
+\begin{itemize}
+  \item \textbf{La dependencia espacial funciona}: elimina el 88--90\,\% de los
+        errores en la imagen binaria y hasta el 84\,\% del MSE en las continuas.
+  \item \textbf{La mejora crece con el ruido}: con poco ruido el GMRF confunde
+        ruido y textura (9\,\% en grises); el RGB lo compensa en parte con la
+        estructura entre canales (36\,\%).
+  \item \textbf{La posterior dice dónde confiar}: la incertidumbre se concentra en
+        bordes, detalles y el marco de la imagen, y crece con el ruido.
+  \item \textbf{La posterior también delata sus límites}: la varianza del ruido se
+        subestima con certeza posterior, y los chequeos predictivos lo detectan
+        sin conocer la verdad.
+\end{itemize}
+\end{clave}
+
+\textbf{¿Cuánto mejora la restauración al incorporar dependencia espacial?}
+Mucho, y más cuanto más ruido hay. En la imagen binaria se elimina el 88--90\,\%
+de los errores de clasificación en los tres niveles, con más del 99\,\% de acierto
+en regiones homogéneas. En las imágenes continuas el MSE baja entre el 55\,\% y el
+84\,\% con ruido medio y alto. Con ruido bajo la mejora es pequeña en grises
+(9\,\%), porque el modelo no logra distinguir el ruido de la textura real; en RGB
+es mayor (36\,\%) porque la estructura entre canales permite eliminar el ruido de
+color.
+
+\textbf{¿Qué información aporta la posterior cuando aumenta el ruido?} Además de la
+imagen restaurada, indica \textbf{dónde confiar en ella}: los mapas de $\hat\pi_i$
+y de DE señalan bordes, detalles y el marco de la imagen, y la incertidumbre crece
+con el ruido. Al comparar con la verdad conocida, la posterior también revela las
+limitaciones de cada modelo: $\rho$ y $\sigma^2$ subestimados con certeza
+posterior, intervalos demasiado angostos con poco ruido y, en RGB, la dirección de
+brillo como la más difícil de separar. Los chequeos predictivos permiten detectar
+estas limitaciones aun sin conocer la verdad, una ventaja del enfoque bayesiano
+completo frente a un método que solo entrega una imagen.
+
+\textbf{Trabajo futuro.} Los diagnósticos señalan mejoras concretas: cadenas más
+largas e independientes en los GMRF, una reparametrización que elimine la cresta
+$(\lambda,\mathbf{\Omega})$, previas que preserven bordes (Laplace o $t$ sobre
+las diferencias) o un $\lambda$ variable en el espacio, y algoritmos de clústeres
+para el Ising en imágenes más grandes.
+
+%======================================================================
+\begin{thebibliography}{9}
+%======================================================================
+
+\bibitem{besag1974}
+J.~Besag (1974). Spatial interaction and the statistical analysis of lattice
+systems. \textit{Journal of the Royal Statistical Society, Series B}, 36(2),
+192--236.
+
+\bibitem{geman1984}
+S.~Geman y D.~Geman (1984). Stochastic relaxation, Gibbs distributions, and the
+Bayesian restoration of images. \textit{IEEE Transactions on Pattern Analysis and
+Machine Intelligence}, 6(6), 721--741.
+
+\bibitem{murray2006}
+I.~Murray, Z.~Ghahramani y D.~J.~C. MacKay (2006). MCMC for doubly-intractable
+distributions. \textit{Proceedings of the 22nd Conference on Uncertainty in
+Artificial Intelligence}, 359--366.
+
+\bibitem{rue2005}
+H.~Rue y L.~Held (2005). \textit{Gaussian Markov Random Fields: Theory and
+Applications}. Chapman \& Hall/CRC.
+
+\bibitem{gelman2013}
+A.~Gelman, J.~B. Carlin, H.~S. Stern, D.~B. Dunson, A.~Vehtari y D.~B. Rubin
+(2013). \textit{Bayesian Data Analysis}, 3.ª ed. Chapman \& Hall/CRC.
+
+\bibitem{vehtari2021}
+A.~Vehtari, A.~Gelman, D.~Simpson, B.~Carpenter y P.-C. Bürkner (2021).
+Rank-normalization, folding, and localization: an improved $\widehat R$ for
+assessing convergence of MCMC. \textit{Bayesian Analysis}, 16(2), 667--718.
+
+\bibitem{spiegelhalter2002}
+D.~J. Spiegelhalter, N.~G. Best, B.~P. Carlin y A.~van~der~Linde (2002). Bayesian
+measures of model complexity and fit. \textit{Journal of the Royal Statistical
+Society, Series B}, 64(4), 583--639.
+
+\bibitem{watanabe2010}
+S.~Watanabe (2010). Asymptotic equivalence of Bayes cross validation and widely
+applicable information criterion in singular learning theory. \textit{Journal of
+Machine Learning Research}, 11, 3571--3594.
+
+\end{thebibliography}
+
+\appendix
+
+%======================================================================
+\section{Reproducibilidad}
+%======================================================================
+
+Todo el código está en R (paquetes \texttt{png}, \texttt{Matrix}, \texttt{coda} y
+\texttt{ggplot2}) y se organiza en un script por punto del caso:
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{l>{\raggedright\arraybackslash}p{0.5\textwidth}l}
+    \toprule
+    Script & Contenido & Tiempo aproximado \\
+    \midrule
+    \texttt{3.1.R} & Grafo, Laplaciana, verificaciones y exploración & 10~s \\
+    \texttt{3.2.R} & Ising (4 cadenas $\times$ 5\,000 por nivel) & 2~h \\
+    \texttt{3.2\_k50.R} & Ising con $K=50$ & 30~min \\
+    \texttt{sensibilidad\_ising.R} & Cinco previas del Ising & 60~min \\
+    \texttt{3.3.R} & GMRF en escala de grises & 25~min \\
+    \texttt{3.4.R} & GMRF multivariado RGB & 60~min \\
+    \texttt{convergencia.R} & Batería de tests de convergencia & 5~min \\
+    \texttt{verificaciones.R} & Log-verosimilitud, DIC, chequeos predictivos y contrastes & 30~min \\
+    \texttt{sensibilidad.R} & Cinco previas del GMRF de grises con DIC/WAIC & 40~min \\
+    \texttt{4.R} & Tabla comparativa global & segundos \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Cada escenario tiene su propia semilla, de modo que todos los números de este
+documento se regeneran idénticos. Los GMRF usan el cálculo espectral de
+$\log|\mathbf{Q}|$ (variable de entorno \texttt{CDE\_LOGDET=espectral}).
+
+\end{document}
