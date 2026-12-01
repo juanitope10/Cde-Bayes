@@ -9,7 +9,9 @@ con `quarto render fuentes/explicacion_completa.qmd` y copiar el HTML a la raíz
 ## Estructura
 
 - Raíz: los HTML renderizados (`caso.html`, `explicacion_completa.html`,
-  `gmrf_grises.html`, `gmrf_rgb.html`, `ising.html`, `representacion_y_discusion.html`).
+  `gmrf_grises.html`, `gmrf_rgb.html`, `ising.html`, `representacion_y_discusion.html`,
+  `posteriores_modelos.html`).
+- `Proyecto_imagenes_Bayesiana/`: solo el informe para Overleaf (`main.tex` e `images/`).
 - `fuentes/`: documentos fuente (`.qmd` y `.Rmd`), `Cuadernos/`, `Code/`,
   `imagenes/` y las salidas de apoyo (`corrida/`, `figuras/`).
 
